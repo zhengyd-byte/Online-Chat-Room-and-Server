@@ -6,6 +6,10 @@
 # Zhengyu Dong
 # zhengyd6@uci.edu
 # 29364041
+"""
+This module provides functions to establish connection with
+DSU server and send posts
+"""
 
 import socket
 from collections import namedtuple
@@ -13,6 +17,10 @@ import ds_protocol as protocol
 
 Connection = namedtuple('Connection', ['socket', 'send', 'recv'])
 
+class DsuServerError(Exception):
+    """
+    exception that is raised when failed to connect to DSU server
+    """
 
 def send(server: str, port: int, username: str,
          password: str, message: str, bio: str = None):
@@ -35,8 +43,8 @@ def send(server: str, port: int, username: str,
 
         join_msg = protocol.join(username, password)
 
-        _write_command(_conn, join_msg)
-        resp = _get_response(_conn)
+        write_command(_conn, join_msg)
+        resp = get_response(_conn)
 
         if resp.type == "ok":
             print(resp.message, "\n")
@@ -44,7 +52,7 @@ def send(server: str, port: int, username: str,
             if message is not None:
                 if not message.isspace() and len(message) > 0:
                     post_msg = protocol.post(token, message)
-                    _write_command(_conn, post_msg)
+                    write_command(_conn, post_msg)
                 else:
                     print("Message can't be empty\n")
             else:
@@ -53,14 +61,14 @@ def send(server: str, port: int, username: str,
             if bio is not None:
                 if not bio.isspace() and len(bio) > 0:
                     bio_msg = protocol.bio(token, bio)
-                    _write_command(_conn, bio_msg)
+                    write_command(_conn, bio_msg)
                 else:
                     print("Bio can't be empty\n")
             disconnect(_conn)
             return True
-        else:
-            return False
-    except Exception:
+
+        return False
+    except DsuServerError:
         return False
 
 
@@ -72,7 +80,7 @@ def start_client(server: str, port: int) -> socket.socket:
         client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         client.connect((server, port))
         return client
-    except Exception:
+    except socket.error:
         return None
 
 
@@ -83,8 +91,8 @@ def init(client: socket) -> Connection:
     try:
         f_send = client.makefile('w')
         f_recv = client.makefile('r')
-    except Exception:
-        raise Exception("Invalid socket connection")
+    except Exception as exc:
+        raise DsuServerError("Invalid socket connection") from exc
     return Connection(socket=client, send=f_send, recv=f_recv)
 
 
@@ -92,12 +100,12 @@ def disconnect(_conn: Connection) -> None:
     '''
     diconnect socket connection
     '''
-    print("client disconnect from server")
+    print("client disconnect from server\n")
     _conn.send.close()
     _conn.recv.close()
 
 
-def _write_command(_conn: Connection, cmd: str) -> None:
+def write_command(_conn: Connection, cmd: str) -> None:
     '''
     send message to server
     '''
@@ -105,7 +113,7 @@ def _write_command(_conn: Connection, cmd: str) -> None:
     _conn.send.flush()
 
 
-def _get_response(_conn: Connection) -> protocol.DataTuple:
+def get_response(_conn: Connection) -> protocol.DataTuple:
     '''
     get response from server as json string and extract it
     '''

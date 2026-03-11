@@ -8,66 +8,109 @@
 # Zhengyu Dong
 # zhengyd6@uci.edu
 # 29364041
+"""
+This module provides functions and data structures to format
+data that is send to the DSU server
+"""
 
 import json
 from collections import namedtuple
+from typing import Union
 from Profile import Post
 
-# Namedtuple to hold the values retrieved from json messages.
-# TODO: update this named tuple to use DSP protocol keys
 DataTuple = namedtuple('DataTuple', ['type', 'message', 'token'])
+DirectDataTuple = namedtuple('DirectDataTuple', ['type', 'message'])
 
 
-def extract_json(json_msg: str) -> DataTuple:
+def extract_json(json_msg: str) -> Union[DataTuple, DirectDataTuple]:
     '''
     Call the json.loads function on a json string
     and convert it to a DataTuple object
     '''
     try:
         json_obj = json.loads(json_msg)
-        type = json_obj['response']['type']
+        status = json_obj['response']['type']
         message = json_obj['response']['message']
         token = json_obj['response']['token']
 
     except json.JSONDecodeError:
         print("Json cannot be decoded.")
 
-    return DataTuple(type, message, token)
+    except KeyError:
+        status = json_obj['response']['type']
+        message = json_obj['response']['messages']
+        return DirectDataTuple(type=status, message=message)
+
+    return DataTuple(type=status, message=message, token=token)
+
+
+# def extract_direct_response(json_msg: str) -> namedtuple:
+#     try:
+#         json_obj = json.loads(json_msg)
+#         type = json_obj['response']['type']
+#         message = json_obj['response']['message']
+
+#     except json.JSONDecodeError:
+#         print("Json cannot be decoded.")
+
+#     return DirectDataTuple(type, message)
 
 
 def join(username: str, password: str) -> str:
+    """
+    function to format message of join server
+    """
     data = {"join": {"username": username, "password": password, "token": ""}}
     json_msg = json.dumps(data)
     return json_msg
 
 
-def post(token: str, post: str) -> str:
-    data = {"token": token, "post": Post(post)}
+def post(token: str, user_post: str) -> str:
+    """
+    function to format message of sending post
+    """
+    data = {"token": token, "post": Post(user_post)}
     json_msg = json.dumps(data)
     return json_msg
 
 
-def bio(token: str, bio: str) -> str:
-    data = {"token": token, "bio": Post(bio)}
-    json_msg = json.dumps(data)
-    return json_msg
-
-#
-def direct_message(token: str, direct_message: str, username: str) -> str:
-    message = Post(direct_message)
-    message["recipient"] = username
-    data = {"token": token, "directmessage": message}
+def bio(token: str, user_bio: str) -> str:
+    """
+    function to format message of changing bio
+    """
+    data = {"token": token, "bio": Post(user_bio)}
     json_msg = json.dumps(data)
     return json_msg
 
 
-def new_message(token: str):
+def direct_message(token: str, user_message: str, recipient: str) -> str:
+    """
+    function to format message of send direct message
+    """
+    message = Post(user_message)
+    message["recipient"] = recipient
+    data = {"token": token, "directmessage": {"entry": message["entry"],
+                                              "recipient": recipient,
+                                              "timestamp": message["timestamp"]
+                                              }
+            }
+    json_msg = json.dumps(data)
+    return json_msg
+
+
+def new_message(token: str) -> str:
+    """
+    function to format message of request new message
+    """
     data = {"token": token, "directmessage": "new"}
     json_msg = json.dumps(data)
     return json_msg
 
 
-def all_message(token: str):
+def all_message(token: str) -> str:
+    """
+    function to format message of request all messages
+    """
     data = {"token": token, "directmessage": "all"}
     json_msg = json.dumps(data)
     return json_msg
