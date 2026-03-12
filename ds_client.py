@@ -17,10 +17,12 @@ import ds_protocol as protocol
 
 Connection = namedtuple('Connection', ['socket', 'send', 'recv'])
 
+
 class DsuServerError(Exception):
     """
     exception that is raised when failed to connect to DSU server
     """
+
 
 def send(server: str, port: int, username: str,
          password: str, message: str, bio: str = None):
