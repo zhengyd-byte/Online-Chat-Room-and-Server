@@ -120,3 +120,12 @@ def get_response(_conn: Connection) -> protocol.DataTuple:
     resp = _conn.recv.readline()
     resp = protocol.extract_json(resp)
     return resp
+
+
+def get_direct_response(_conn: Connection) -> protocol.DirectDataTuple:
+    """
+    get response of direct message as json string and extract it
+    """
+    resp = _conn.recv.readline()
+    resp = protocol.extract_direct_response(resp)
+    return resp

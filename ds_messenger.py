@@ -59,10 +59,9 @@ class DirectMessenger:
                                                    message, recipient)
 
                 Client.write_command(_conn, post_msg)
-                resp = Client.get_response(_conn)
+                resp = Client.get_direct_response(_conn)
+                print(resp.message)
                 Client.disconnect(_conn)
-
-                print(resp)
 
                 if resp.type == "ok":
                     return True
@@ -88,9 +87,9 @@ class DirectMessenger:
 
         msg = Protocol.new_message(self.token)
         Client.write_command(_conn, msg)
-        resp = Client.get_response(_conn)
+        resp = Client.get_direct_response(_conn)
+        print("new message retrieved")
         Client.disconnect(_conn)
-        # print(resp)
 
         for message in resp.message:
             directmessage = DirectMessage(recipient=message["from"],
@@ -113,9 +112,9 @@ class DirectMessenger:
 
         msg = Protocol.all_message(self.token)
         Client.write_command(_conn, msg)
-        resp = Client.get_response(_conn)
+        resp = Client.get_direct_response(_conn)
+        print("all message retrieved")
         Client.disconnect(_conn)
-        # print(resp)
 
         for message in resp.message:
             directmessage = DirectMessage(recipient=message["from"],
@@ -143,9 +142,8 @@ if __name__ == "__main__":
     profile2 = DirectMessenger(dsuserver="clotho.ics.uci.edu",
                                username="_test_user42",
                                password="Djc122436480.")
-    # profile.retrieve_new()
-    # profile.retrieve_all()
-    profile.send(message="2", recipient="_test_user42")
+
+    profile.send(message="1", recipient="_test_user42")
     list_message = profile2.retrieve_new()
     for i in list_message:
         print(i.recipient, i.timestamp, i.message)

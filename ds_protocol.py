@@ -36,24 +36,23 @@ def extract_json(json_msg: str) -> Union[DataTuple, DirectDataTuple]:
     except json.JSONDecodeError:
         print("Json cannot be decoded.")
 
+    return DataTuple(type=status, message=message, token=token)
+
+
+def extract_direct_response(json_msg: str) -> namedtuple:
+    try:
+        json_obj = json.loads(json_msg)
+        type = json_obj['response']['type']
+        message = json_obj['response']['message']
+
+    except json.JSONDecodeError:
+        print("Json cannot be decoded.")
     except KeyError:
         status = json_obj['response']['type']
         message = json_obj['response']['messages']
         return DirectDataTuple(type=status, message=message)
 
-    return DataTuple(type=status, message=message, token=token)
-
-
-# def extract_direct_response(json_msg: str) -> namedtuple:
-#     try:
-#         json_obj = json.loads(json_msg)
-#         type = json_obj['response']['type']
-#         message = json_obj['response']['message']
-
-#     except json.JSONDecodeError:
-#         print("Json cannot be decoded.")
-
-#     return DirectDataTuple(type, message)
+    return DirectDataTuple(type, message)
 
 
 def join(username: str, password: str) -> str:
