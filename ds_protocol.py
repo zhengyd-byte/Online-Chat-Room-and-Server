@@ -15,14 +15,13 @@ data that is send to the DSU server
 
 import json
 from collections import namedtuple
-from typing import Union
 from Profile import Post
 
 DataTuple = namedtuple('DataTuple', ['type', 'message', 'token'])
 DirectDataTuple = namedtuple('DirectDataTuple', ['type', 'message'])
 
 
-def extract_json(json_msg: str) -> Union[DataTuple, DirectDataTuple]:
+def extract_json(json_msg: str) -> DataTuple:
     '''
     Call the json.loads function on a json string
     and convert it to a DataTuple object
@@ -39,10 +38,15 @@ def extract_json(json_msg: str) -> Union[DataTuple, DirectDataTuple]:
     return DataTuple(type=status, message=message, token=token)
 
 
-def extract_direct_response(json_msg: str) -> namedtuple:
+def extract_direct_response(json_msg: str) -> DirectDataTuple:
+    """
+    Call the json.loads function on a json string
+    and convert it to a DirectDataTuple object
+    Using for extract response on direct message
+    """
     try:
         json_obj = json.loads(json_msg)
-        type = json_obj['response']['type']
+        status = json_obj['response']['type']
         message = json_obj['response']['message']
 
     except json.JSONDecodeError:
