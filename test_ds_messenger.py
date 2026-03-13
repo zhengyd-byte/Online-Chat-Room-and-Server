@@ -9,7 +9,7 @@ class TestCases(unittest.TestCase):
     """
     class to run unittest
     """
-    def test_DirectMessage(self):
+    def test_direct_message(self):
         """
         Test the DirectMessage class
         """
@@ -21,7 +21,7 @@ class TestCases(unittest.TestCase):
         assert d_message.message == message
         assert d_message.timestamp == timestamp
 
-    def test_DirectMessenger(self):
+    def test_direct_messenger(self):
         """
         Test initiate of DirectMessenger class
         """
@@ -39,23 +39,39 @@ class TestCases(unittest.TestCase):
         Test send() method of DirectMessenger class for a success send
         """
         profile = dsm.DirectMessenger(dsuserver="clotho.ics.uci.edu",
-                                      username="_Dong", password="Djc122436480.")
+                                      username="_Dong",
+                                      password="Djc122436480.")
         result = profile.send(message="1", recipient="_test_user42")
-        assert result == True
-    
+        assert result is True
+
     def test_retrieve_new(self):
         """
         Test retrieve_new() method of DirectMessenger class
         """
         profile = dsm.DirectMessenger(dsuserver="clotho.ics.uci.edu",
-                                      username="_Dong", password="Djc122436480.")
+                                      username="_Dong",
+                                      password="Djc122436480.")
+        profile2 = dsm.DirectMessenger(dsuserver="clotho.ics.uci.edu",
+                                       username="_test_user42",
+                                       password="Djc122436480.")
+        profile2.send(message="1", recipient="_Dong")
+        list_response = profile.retrieve_new()
+        result = list_response[0]
+        assert result.recipient == "_test_user42"
+        assert result.message == "1"
 
     def test_retrieve_all(self):
         """
         Test retrieve_all() method of DirectMessenger class
         """
-        # profile = dsm.DirectMessenger(dsuserver="clotho.ics.uci.edu",
-        #                               username="_Dong", password="Djc122436480.")
+        profile3 = dsm.DirectMessenger(dsuserver="clotho.ics.uci.edu",
+                                       username="HRLMS", password="1234")
+        list_response = profile3.retrieve_all()
+        result = list_response[0]
+        assert result.recipient == "_Dong"
+        assert result.message == "1"
+        assert result.timestamp == "1773436863.43474"
+
 
 if __name__ == '__main__':
     unittest.main()
