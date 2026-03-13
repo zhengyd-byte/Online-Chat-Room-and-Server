@@ -238,9 +238,9 @@ class Profile:
         friend is a list of recipient that send message to the user
         """
         for d_message in message_list:
-            if not d_message.recipient in self.friend:
+            if d_message.recipient not in self.friend:
                 self.friend.append(d_message.recipient)
-            if not d_message.recipient in self.r_message.keys():
+            if d_message.recipient not in self.r_message.keys():
                 self.r_message[d_message.recipient] = []
             message = Post(d_message.message, d_message.timestamp)
             self.r_message[d_message.recipient].append(message)
@@ -255,9 +255,9 @@ class Profile:
 
         friend is a list of recipient user send message to
         """
-        if not recipient in self.friend:
+        if recipient not in self.friend:
             self.friend.append(recipient)
-        if not recipient in self.s_meessage.keys():
+        if recipient not in self.s_meessage.keys():
             self.r_message[recipient] = []
         message = Post(message)
         self.s_meessage[recipient].append(message)
