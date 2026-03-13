@@ -119,7 +119,7 @@ class Profile:
         self.password = password  # REQUIRED
         self.bio = ''             # OPTIONAL
         self._posts = []          # OPTIONAL
-        self.s_meessage = {}      # message send by user
+        self.s_message = {}       # message send by user
         self.r_message = {}       # message recieved by user
         self.friend = []          # recipient where user connect to
 
@@ -257,7 +257,7 @@ class Profile:
         """
         if recipient not in self.friend:
             self.friend.append(recipient)
-        if recipient not in self.s_meessage.keys():
-            self.r_message[recipient] = []
+        if recipient not in self.s_message.keys():
+            self.s_message[recipient] = []
         message = Post(message)
-        self.s_meessage[recipient].append(message)
+        self.s_message[recipient].append(message)
