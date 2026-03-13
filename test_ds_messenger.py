@@ -34,25 +34,28 @@ class TestCases(unittest.TestCase):
         assert profile.password == password
         assert profile.token == "bd2f8903-4836-4e45-8df0-3ffb7c8cf3a6"
 
-    def test_send(self):
+    def test_send_success(self):
         """
-        Test send() method of DirectMessenger class
+        Test send() method of DirectMessenger class for a success send
         """
         profile = dsm.DirectMessenger(dsuserver="clotho.ics.uci.edu",
                                       username="_Dong", password="Djc122436480.")
-
+        result = profile.send(message="1", recipient="_test_user42")
+        assert result == True
     
     def test_retrieve_new(self):
         """
         Test retrieve_new() method of DirectMessenger class
         """
-        pass
+        profile = dsm.DirectMessenger(dsuserver="clotho.ics.uci.edu",
+                                      username="_Dong", password="Djc122436480.")
 
     def test_retrieve_all(self):
         """
         Test retrieve_all() method of DirectMessenger class
         """
-        pass
+        # profile = dsm.DirectMessenger(dsuserver="clotho.ics.uci.edu",
+        #                               username="_Dong", password="Djc122436480.")
 
 if __name__ == '__main__':
     unittest.main()
