@@ -225,11 +225,11 @@ class Profile:
         else:
             raise DsuFileError()
 
-    def save_directmessage(self, message_list: list) -> None:
+    def save_r_message(self, message_list: list) -> None:
         """
-        save_directmessage will save the list of DirectMessage
+        save_r_message will save the list of DirectMessage
         object retrieved from retrieve_all() and retrieve_new()
-        as class attribute message and friends in Profile
+        as class attribute r_message and friend in Profile
 
         r_message is a dictionary which keys are recipients, values
         are list of Post object that contains message recieved by
@@ -240,6 +240,24 @@ class Profile:
         for d_message in message_list:
             if not d_message.recipient in self.friend:
                 self.friend.append(d_message.recipient)
+            if not d_message.recipient in self.r_message.keys():
                 self.r_message[d_message.recipient] = []
             message = Post(d_message.message, d_message.timestamp)
             self.r_message[d_message.recipient].append(message)
+
+    def save_s_message(self, message: str, recipient: str) -> None:
+        """
+        save_s_message will save message post by user
+        as class attribute s_message and friend in Profile
+
+        r_message is a dictionary which keys are recipients, values
+        are list of Post object that contains message send by user
+
+        friend is a list of recipient user send message to
+        """
+        if not recipient in self.friend:
+            self.friend.append(recipient)
+        if not recipient in self.s_meessage.keys():
+            self.r_message[recipient] = []
+        message = Post(message)
+        self.s_meessage[recipient].append(message)

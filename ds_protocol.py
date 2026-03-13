@@ -56,7 +56,7 @@ def extract_direct_response(json_msg: str) -> DirectDataTuple:
         message = json_obj['response']['messages']
         return DirectDataTuple(type=status, message=message)
 
-    return DirectDataTuple(type, message)
+    return DirectDataTuple(type=status, message=message)
 
 
 def join(username: str, password: str) -> str:
@@ -91,7 +91,6 @@ def direct_message(token: str, user_message: str, recipient: str) -> str:
     function to format message of send direct message
     """
     message = Post(user_message)
-    message["recipient"] = recipient
     data = {"token": token, "directmessage": {"entry": message["entry"],
                                               "recipient": recipient,
                                               "timestamp": message["timestamp"]
