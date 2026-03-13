@@ -138,11 +138,12 @@ class DirectMessenger:
 if __name__ == "__main__":
     profile = DirectMessenger(dsuserver="clotho.ics.uci.edu",
                               username="_Dong", password="Djc122436480.")
+    print(profile.token)
     profile2 = DirectMessenger(dsuserver="clotho.ics.uci.edu",
                                username="_test_user42",
                                password="Djc122436480.")
 
-    profile.send(message="1", recipient="_test_user42")
-    list_message = profile2.retrieve_new()
+    # profile.send(message="1", recipient="_test_user42")
+    list_message = profile2.retrieve_all()
     for i in list_message:
         print(i.recipient, i.timestamp, i.message)
