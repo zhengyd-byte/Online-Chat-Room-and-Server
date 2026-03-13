@@ -119,6 +119,9 @@ class Profile:
         self.password = password  # REQUIRED
         self.bio = ''             # OPTIONAL
         self._posts = []          # OPTIONAL
+        self.s_meessage = {}      # message send by user
+        self.r_message = {}       # message recieved by user
+        self.friend = []          # recipient where user connect to
 
     """
 
@@ -221,3 +224,22 @@ class Profile:
                 raise DsuProfileError(ex)
         else:
             raise DsuFileError()
+
+    def save_directmessage(self, message_list: list) -> None:
+        """
+        save_directmessage will save the list of DirectMessage
+        object retrieved from retrieve_all() and retrieve_new()
+        as class attribute message and friends in Profile
+
+        r_message is a dictionary which keys are recipients, values
+        are list of Post object that contains message recieved by
+        user
+
+        friend is a list of recipient that send message to the user
+        """
+        for d_message in message_list:
+            if not d_message.recipient in self.friend:
+                self.friend.append(d_message.recipient)
+                self.r_message[d_message.recipient] = []
+            message = Post(d_message.message, d_message.timestamp)
+            self.r_message[d_message.recipient].append(message)

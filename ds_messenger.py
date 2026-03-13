@@ -46,7 +46,6 @@ class DirectMessenger:
         This method send a direct message to other users, return a Boolean
         to show is the message successfully sent or not
         """
-        # must return true if message successfully sent, false if send failed.
         try:
             _conn = self.connect_server()
             if _conn is None:
