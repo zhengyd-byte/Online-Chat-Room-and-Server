@@ -25,7 +25,7 @@ class TestCases(unittest.TestCase):
         Test on method save_s_message()
         """
         profile = Profile()
-        profile.save_s_message("1", "dong") 
+        profile.save_s_message("1", "dong")
 
         assert profile.friend == ["dong"]
         assert "dong" in profile.s_message.keys()
