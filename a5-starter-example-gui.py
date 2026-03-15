@@ -1,7 +1,7 @@
 import tkinter as tk
-from tkinter import ttk, filedialog
+from tkinter import ttk, filedialog, simpledialog
 from typing import Text
-
+from ds_messenger import DirectMessenger
 
 class Body(tk.Frame):
     def __init__(self, root, recipient_selected_callback=None):
@@ -94,6 +94,7 @@ class Footer(tk.Frame):
 
     def _draw(self):
         save_button = tk.Button(master=self, text="Send", width=20)
+        save_button.configure(command=self.send_click)
         # You must implement this.
         # Here you must configure the button to bind its click to
         # the send_click() function.
@@ -115,22 +116,21 @@ class NewContactDialog(tk.simpledialog.Dialog):
         self.server_label = tk.Label(frame, width=30, text="DS Server Address")
         self.server_label.pack()
         self.server_entry = tk.Entry(frame, width=30)
-        self.server_entry.insert(tk.END, self.server)
+        self.server_entry.insert(tk.END, self.server or "")
         self.server_entry.pack()
 
         self.username_label = tk.Label(frame, width=30, text="Username")
         self.username_label.pack()
         self.username_entry = tk.Entry(frame, width=30)
-        self.username_entry.insert(tk.END, self.user)
+        self.username_entry.insert(tk.END, self.user or "")
         self.username_entry.pack()
 
-        # You need to implement also the region for the user to enter
-        # the Password. The code is similar to the Username you see above
-        # but you will want to add self.password_entry['show'] = '*'
-        # such that when the user types, the only thing that appears are
-        # * symbols.
-        #self.password...
-
+        self.password_label = tk.Label(frame, width=30, text="Password")
+        self.password_label.pack()
+        self.password_entry = tk.Entry(frame, width=30)
+        self.password_entry.insert(tk.END, self.pwd or "")
+        self.password_entry['show'] = '*'
+        self.password_entry.pack()
 
     def apply(self):
         self.user = self.username_entry.get()
@@ -146,9 +146,7 @@ class MainApp(tk.Frame):
         self.password = None
         self.server = None
         self.recipient = None
-        # You must implement this! You must configure and
-        # instantiate your DirectMessenger instance after this line.
-        #self.direct_messenger = ... continue!
+        self.direct_messenger = None
 
         # After all initialization is complete,
         # call the _draw method to pack the widgets
@@ -158,14 +156,18 @@ class MainApp(tk.Frame):
 
     def send_message(self):
         # You must implement this!
-        pass
+        if isinstance(self.direct_messenger, DirectMessenger):
+            self.direct_messenger.send(message=self.body.get_text_entry, recipient=self.recipient)
+        else:
+            pass
 
     def add_contact(self):
         # You must implement this!
         # Hint: check how to use tk.simpledialog.askstring to retrieve
         # the name of the new contact, and then use one of the body
         # methods to add the contact to your contact list
-        pass
+        new_contact_entry = simpledialog.askstring("Add contact", "Input new contact:", parent=self.root)
+        self.body.insert_contact(new_contact_entry)
 
     def recipient_selected(self, recipient):
         self.recipient = recipient
@@ -176,6 +178,10 @@ class MainApp(tk.Frame):
         self.username = ud.user
         self.password = ud.pwd
         self.server = ud.server
+        self.direct_messenger = DirectMessenger(dsuserver=self.server,
+                                                username=self.username,
+                                                password=self.password)
+        
         # You must implement this!
         # You must configure and instantiate your
         # DirectMessenger instance after this line.
@@ -186,6 +192,7 @@ class MainApp(tk.Frame):
 
     def check_new(self):
         # You must implement this!
+        
         pass
 
     def _draw(self):
