@@ -185,7 +185,6 @@ class MainApp(tk.Frame):
         self.direct_messenger = DirectMessenger(dsuserver=self.server,
                                                 username=self.username,
                                                 password=self.password)
-        
         # You must implement this!
         # You must configure and instantiate your
         # DirectMessenger instance after this line.
@@ -200,6 +199,26 @@ class MainApp(tk.Frame):
             if self.recipient == message.recipient:
                 self.body.insert_contact_message(message=message.message)
 
+    def create_profile(self):
+        filepath = filedialog.askdirectory()
+        ud = NewContactDialog(self.root, "Configure Profile",
+                              self.username, self.password, self.server)
+        profile = Profile(dsuserver=ud.server,
+                          username=self.username,
+                          password=self.password)
+
+        profile.save_profile(filepath)
+
+
+    def load_profile(self):
+        filepath = filedialog.askopenfilename()
+        profile = Profile()
+        profile.load_profile(filepath)
+        print(profile.username, profile.password, profile.bio)
+
+    def close_profile(self):
+        filepath = filedialog.askopenfilename()
+
     def _draw(self):
         # Build a menu and add it to the root frame.
         menu_bar = tk.Menu(self.root)
@@ -207,9 +226,9 @@ class MainApp(tk.Frame):
         menu_file = tk.Menu(menu_bar)
 
         menu_bar.add_cascade(menu=menu_file, label='File')
-        menu_file.add_command(label='New')
-        menu_file.add_command(label='Open...')
-        menu_file.add_command(label='Close')
+        menu_file.add_command(label='New', command=self.create_profile)
+        menu_file.add_command(label='Open...', command=self.load_profile)
+        menu_file.add_command(label='Close', command=self.close_profile)
 
         settings_file = tk.Menu(menu_bar)
         menu_bar.add_cascade(menu=settings_file, label='Settings')
