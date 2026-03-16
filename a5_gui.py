@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, simpledialog
 from pathlib import Path
 from ds_messenger import DirectMessenger
-from Profile import Profile
+from Profile import Profile, DsuFileError
 
 class Body(tk.Frame):
     def __init__(self, root, recipient_selected_callback=None):
@@ -206,6 +206,7 @@ class MainApp(tk.Frame):
 
     def create_profile(self):
         self.filepath = filedialog.asksaveasfilename()
+        print(type(self.filepath))
         if self.filepath[-4:] == ".dsu":
             Path(self.filepath).touch()
 
@@ -221,6 +222,8 @@ class MainApp(tk.Frame):
                                 username=self.username,
                                 password=self.password)
                 profile.save_profile(self.filepath)
+        elif self.filepath == "":
+            pass
         else:
             tk.messagebox.showwarning(title="Invalid File Type",
                                       message="extension must be .dsu")
@@ -228,6 +231,7 @@ class MainApp(tk.Frame):
     def load_profile(self):
         try:
             self.filepath = filedialog.askopenfilename()
+
             profile = Profile()
             profile.load_profile(self.filepath)
             self.username = profile.username
@@ -236,14 +240,21 @@ class MainApp(tk.Frame):
             self.direct_messenger = DirectMessenger(dsuserver=self.server,
                                                 username=self.username,
                                                 password=self.password)
-        except:
-            pass
+        except DsuFileError:
+            if self.filepath == "":
+                pass
+            else:
+                tk.messagebox.showwarning(title="Invalid File Type",
+                                          message="not a dsu file")
 
     def close_profile(self):
-        if tk.messagebox.askokcancel(title="Close Profile",
-                                     message="Really Close?"):
-            self.username, self.password, self.server = None, None, None
-            self.direct_messenger = None
+        if None == self.username == self.password == self.server:
+            pass
+        else:
+            if tk.messagebox.showwarning(title="Close Profile",
+                                         message="Really Close?"):
+                self.username, self.password, self.server = None, None, None
+                self.direct_messenger = None
         
     def _draw(self):
         # Build a menu and add it to the root frame.
