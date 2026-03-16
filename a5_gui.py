@@ -195,8 +195,10 @@ class MainApp(tk.Frame):
 
     def check_new(self):
         # You must implement this!
-        self.direct_messenger.retrieve_new()
-        pass
+        message_list = self.direct_messenger.retrieve_new()
+        for message in message_list:
+            if self.recipient == message.recipient:
+                self.body.insert_contact_message(message=message.message)
 
     def _draw(self):
         # Build a menu and add it to the root frame.
