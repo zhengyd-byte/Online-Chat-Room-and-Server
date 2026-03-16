@@ -1,7 +1,10 @@
+"""
+This module provides classes to build GUI for
+Direct Message Chat
+"""
 import tkinter as tk
 from tkinter import ttk, filedialog, simpledialog
 from pathlib import Path
-from typing import Text
 from ds_messenger import DirectMessenger
 from Profile import Profile
 
@@ -149,6 +152,7 @@ class MainApp(tk.Frame):
         self.server = None
         self.recipient = None
         self.direct_messenger = None
+        self.filepath = None
 
         # After all initialization is complete,
         # call the _draw method to pack the widgets
@@ -202,20 +206,24 @@ class MainApp(tk.Frame):
 
     def create_profile(self):
         self.filepath = filedialog.asksaveasfilename()
-        Path(self.filepath).touch()
-        if self.username is None and self.password is None and self.server is None:
-            ud = NewContactDialog(self.root, "Configure Profile",
-                                  self.username, self.password, self.server)
-            profile = Profile(dsuserver=ud.server,
-                              username=ud.user,
-                              password=ud.pwd)
-            profile.save_profile(self.filepath)
-        else:
-            profile = Profile(dsuserver=self.server,
-                              username=self.username,
-                              password=self.password)
-            profile.save_profile(self.filepath)
+        if self.filepath[-4:] == ".dsu":
+            Path(self.filepath).touch()
 
+            if self.username is None and self.password is None and self.server is None:
+                ud = NewContactDialog(self.root, "Configure Profile",
+                                    self.username, self.password, self.server)
+                profile = Profile(dsuserver=ud.server,
+                                username=ud.user,
+                                password=ud.pwd)
+                profile.save_profile(self.filepath)
+            else:
+                profile = Profile(dsuserver=self.server,
+                                username=self.username,
+                                password=self.password)
+                profile.save_profile(self.filepath)
+        else:
+            tk.messagebox.showwarning(title="Invalid File Type",
+                                      message="extension must be .dsu")
 
     def load_profile(self):
         try:
