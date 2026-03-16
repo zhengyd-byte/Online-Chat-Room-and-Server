@@ -87,15 +87,20 @@ class Body(tk.Frame):
 
 
 class Footer(tk.Frame):
-    def __init__(self, root, send_callback=None):
+    def __init__(self, root, send_callback=None, add_user_callback=None):
         tk.Frame.__init__(self, root)
         self.root = root
         self._send_callback = send_callback
+        self._add_user_callback = add_user_callback
         self._draw()
 
     def send_click(self):
         if self._send_callback is not None:
             self._send_callback()
+
+    def add_user_click(self):
+        if self._add_user_callback is not None:
+            self._add_user_callback()
 
     def _draw(self):
         save_button = tk.Button(master=self, text="Send", width=20)
@@ -104,6 +109,10 @@ class Footer(tk.Frame):
         # Here you must configure the button to bind its click to
         # the send_click() function.
         save_button.pack(fill=tk.BOTH, side=tk.RIGHT, padx=5, pady=5)
+
+        add_user_button = tk.Button(master=self, text="Add User", width=20)
+        add_user_button.configure(command=self.add_user_click)
+        add_user_button.pack(fill=tk.BOTH, side=tk.RIGHT, padx=5, pady=5)
 
         self.footer_label = tk.Label(master=self, text="Ready.")
         self.footer_label.pack(fill=tk.BOTH, side=tk.LEFT, padx=5)
@@ -279,7 +288,8 @@ class MainApp(tk.Frame):
         self.body = Body(self.root,
                          recipient_selected_callback=self.recipient_selected)
         self.body.pack(fill=tk.BOTH, side=tk.TOP, expand=True)
-        self.footer = Footer(self.root, send_callback=self.send_message)
+        self.footer = Footer(self.root, send_callback=self.send_message,
+                             add_user_callback=self.add_contact)
         self.footer.pack(fill=tk.BOTH, side=tk.BOTTOM)
 
 
