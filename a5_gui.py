@@ -1,5 +1,6 @@
 import tkinter as tk
 from tkinter import ttk, filedialog, simpledialog
+from pathlib import Path
 from typing import Text
 from ds_messenger import DirectMessenger
 from Profile import Profile
@@ -200,25 +201,42 @@ class MainApp(tk.Frame):
                 self.body.insert_contact_message(message=message.message)
 
     def create_profile(self):
-        filepath = filedialog.askdirectory()
-        ud = NewContactDialog(self.root, "Configure Profile",
-                              self.username, self.password, self.server)
-        profile = Profile(dsuserver=ud.server,
-                          username=self.username,
-                          password=self.password)
-
-        profile.save_profile(filepath)
+        self.filepath = filedialog.asksaveasfilename()
+        Path(self.filepath).touch()
+        if self.username is None and self.password is None and self.server is None:
+            ud = NewContactDialog(self.root, "Configure Profile",
+                                  self.username, self.password, self.server)
+            profile = Profile(dsuserver=ud.server,
+                              username=ud.user,
+                              password=ud.pwd)
+            profile.save_profile(self.filepath)
+        else:
+            profile = Profile(dsuserver=self.server,
+                              username=self.username,
+                              password=self.password)
+            profile.save_profile(self.filepath)
 
 
     def load_profile(self):
-        filepath = filedialog.askopenfilename()
-        profile = Profile()
-        profile.load_profile(filepath)
-        print(profile.username, profile.password, profile.bio)
+        try:
+            self.filepath = filedialog.askopenfilename()
+            profile = Profile()
+            profile.load_profile(self.filepath)
+            self.username = profile.username
+            self.password = profile.password
+            self.server = profile.dsuserver
+            self.direct_messenger = DirectMessenger(dsuserver=self.server,
+                                                username=self.username,
+                                                password=self.password)
+        except:
+            pass
 
     def close_profile(self):
-        filepath = filedialog.askopenfilename()
-
+        if tk.messagebox.askokcancel(title="Close Profile",
+                                     message="Really Close?"):
+            self.username, self.password, self.server = None, None, None
+            self.direct_messenger = None
+        
     def _draw(self):
         # Build a menu and add it to the root frame.
         menu_bar = tk.Menu(self.root)
