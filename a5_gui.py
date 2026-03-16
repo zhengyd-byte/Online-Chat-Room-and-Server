@@ -2,6 +2,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, simpledialog
 from typing import Text
 from ds_messenger import DirectMessenger
+from Profile import Profile
 
 class Body(tk.Frame):
     def __init__(self, root, recipient_selected_callback=None):
@@ -157,7 +158,9 @@ class MainApp(tk.Frame):
     def send_message(self):
         # You must implement this!
         if isinstance(self.direct_messenger, DirectMessenger):
-            self.direct_messenger.send(message=self.body.get_text_entry, recipient=self.recipient)
+            message = self.body.get_text_entry()
+            self.direct_messenger.send(message=message, recipient=self.recipient)
+            self.publish(message)
         else:
             pass
 
@@ -166,7 +169,8 @@ class MainApp(tk.Frame):
         # Hint: check how to use tk.simpledialog.askstring to retrieve
         # the name of the new contact, and then use one of the body
         # methods to add the contact to your contact list
-        new_contact_entry = simpledialog.askstring("Add contact", "Input new contact:", parent=self.root)
+        new_contact_entry = simpledialog.askstring("Add contact",
+                                                   "Input new contact:", parent=self.root)
         self.body.insert_contact(new_contact_entry)
 
     def recipient_selected(self, recipient):
@@ -187,12 +191,11 @@ class MainApp(tk.Frame):
         # DirectMessenger instance after this line.
 
     def publish(self, message:str):
-        # You must implement this!
-        pass
+        self.body.insert_user_message(message)
 
     def check_new(self):
         # You must implement this!
-        
+        self.direct_messenger.retrieve_new()
         pass
 
     def _draw(self):
