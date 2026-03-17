@@ -28,18 +28,22 @@ class DirectMessenger:
         self.dsuserver = dsuserver
         self.username = username
         self.password = password
+        try:
+            _conn = self.connect_server()
 
-        _conn = self.connect_server()
+            join_msg = Protocol.join(self.username, self.password)
 
-        join_msg = Protocol.join(self.username, self.password)
-
-        Client.write_command(_conn, join_msg)
-        resp = Client.get_response(_conn)
-        if resp.type == "ok":
-            self.token = resp.token
-        else:
-            self.token = None
-        Client.disconnect(_conn)
+            Client.write_command(_conn, join_msg)
+            resp = Client.get_response(_conn)
+            if resp.type == "ok":
+                self.token = resp.token
+            else:
+                self.token = None
+            Client.disconnect(_conn)
+        except KeyError:
+            raise KeyError
+        except Client.DsuServerError:
+            raise Client.DsuServerError
 
     def send(self, message: str, recipient: str) -> bool:
         """
@@ -129,7 +133,7 @@ class DirectMessenger:
         """
         client = Client.start_client(self.dsuserver, PORT)
         if client is None:
-            return None
+            raise Client.DsuServerError
         _conn = Client.init(client)
         print(f"client connected to {self.dsuserver} on port {PORT}\n")
         return _conn

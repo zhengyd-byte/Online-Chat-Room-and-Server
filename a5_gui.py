@@ -7,6 +7,7 @@ from tkinter import ttk, filedialog, simpledialog
 from pathlib import Path
 from ds_messenger import DirectMessenger
 from Profile import Profile, DsuFileError
+from ds_client import DsuServerError
 
 class Body(tk.Frame):
     def __init__(self, root, recipient_selected_callback=None):
@@ -160,8 +161,11 @@ class NewContactDialog(tk.simpledialog.Dialog):
 
     def apply(self):
         self.user = self.username_entry.get()
+        self.username_entry.delete(0, tk.END)
         self.pwd = self.password_entry.get()
+        self.password_entry.delete(0, tk.END)
         self.server = self.server_entry.get()
+        self.server_entry.delete(0, tk.END)
 
 
 class MainApp(tk.Frame):
@@ -210,14 +214,21 @@ class MainApp(tk.Frame):
             self.username = ud.user
             self.password = ud.pwd
             self.server = ud.server
-            self.direct_messenger = DirectMessenger(dsuserver=self.server,
-                                                    username=self.username,
-                                                    password=self.password)
-            self.footer.display_message("Ready.", "green")
-            self.footer.change_display_text("Ready.")
-        except DsuFileError:
-            tk.messagebox.showwarning(title="Invalid File Type",
-                                      message="extension must be .dsu")
+            print(self.username, self.password, self.server)
+            if self.username is None or self.password is None or self.server is None:
+                pass
+            else:
+                self.direct_messenger = DirectMessenger(dsuserver=self.server,
+                                                        username=self.username,
+                                                        password=self.password)
+                self.footer.display_message("Ready.", "green")
+                self.footer.change_display_text("Ready.")
+        except KeyError:
+            tk.messagebox.showwarning(title="Invalid Username or Password",
+                                      message="Invalid Username or Password")
+        except DsuServerError:
+            tk.messagebox.showwarning(title="Invalid DS Server Address",
+                                      message="Invalid DS Server Address")
         
         # You must implement this!
         # You must configure and instantiate your
