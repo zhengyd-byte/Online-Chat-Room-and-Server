@@ -92,6 +92,7 @@ class Footer(tk.Frame):
         self.root = root
         self._send_callback = send_callback
         self._add_user_callback = add_user_callback
+        self.display_text = "Please Load Profile"
         self._draw()
 
     def send_click(self):
@@ -101,6 +102,9 @@ class Footer(tk.Frame):
     def add_user_click(self):
         if self._add_user_callback is not None:
             self._add_user_callback()
+    
+    def change_display_text(self, text: str):
+        self.display_text = text
 
     def _draw(self):
         save_button = tk.Button(master=self, text="Send", width=20)
@@ -114,7 +118,8 @@ class Footer(tk.Frame):
         add_user_button.configure(command=self.add_user_click)
         add_user_button.pack(fill=tk.BOTH, side=tk.RIGHT, padx=5, pady=5)
 
-        self.footer_label = tk.Label(master=self, text="Ready.")
+        self.footer_label = tk.Label(master=self, text="Please Load Profile")
+
         self.footer_label.pack(fill=tk.BOTH, side=tk.LEFT, padx=5)
 
 
@@ -185,7 +190,8 @@ class MainApp(tk.Frame):
         # methods to add the contact to your contact list
         new_contact_entry = simpledialog.askstring("Add contact",
                                                    "Input new contact:", parent=self.root)
-        self.body.insert_contact(new_contact_entry)
+        if new_contact_entry is not None and not new_contact_entry.isspace():
+            self.body.insert_contact(new_contact_entry)
 
     def recipient_selected(self, recipient):
         self.recipient = recipient
@@ -208,14 +214,16 @@ class MainApp(tk.Frame):
 
     def check_new(self):
         # You must implement this!
-        message_list = self.direct_messenger.retrieve_new()
-        for message in message_list:
-            if self.recipient == message.recipient:
-                self.body.insert_contact_message(message=message.message)
+        if self.username is None and self.password is None and self.server is None:
+            pass
+        else:
+            message_list = self.direct_messenger.retrieve_new()
+            for message in message_list:
+                if self.recipient == message.recipient:
+                    self.body.insert_contact_message(message=message.message)
 
     def create_profile(self):
         self.filepath = filedialog.asksaveasfilename()
-        print(type(self.filepath))
         if self.filepath[-4:] == ".dsu":
             Path(self.filepath).touch()
 
