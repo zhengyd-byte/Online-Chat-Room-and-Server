@@ -31,6 +31,12 @@ class Body(tk.Frame):
         id = len(self._contacts) - 1
         self._insert_contact_tree(id, contact)
 
+    def check_contact(self, contact: str):
+        if contact in self._contacts:
+            return True
+        else:
+            return False
+
     def _insert_contact_tree(self, id, contact: str):
         if len(contact) > 25:
             entry = contact[:24] + "..."
@@ -103,14 +109,14 @@ class Footer(tk.Frame):
     def add_user_click(self):
         if self._add_user_callback is not None:
             self._add_user_callback()
-    
+
     def change_display_text(self, message: str):
         self.display_text = message
         self.footer_label.configure(text=self.display_text)
 
     def display_message(self, message: str, color: str):
         self.footer_label.configure(text=message, fg=color)
-        self.root.after(3000, lambda : 
+        self.root.after(3000, lambda :
                         self.footer_label.configure(text=self.display_text,
                                                     fg="black"))
 
@@ -199,7 +205,10 @@ class MainApp(tk.Frame):
         new_contact_entry = simpledialog.askstring("Add contact",
                                                    "Input new contact:", parent=self.root)
         if new_contact_entry is not None and not new_contact_entry.isspace():
-            self.body.insert_contact(new_contact_entry)
+            if not self.body.check_contact(new_contact_entry):
+                self.body.insert_contact(new_contact_entry)
+            else:
+                self.footer.display_message("Can't Add Repeat Contact", "red")
 
     def recipient_selected(self, recipient):
         self.recipient = recipient
@@ -231,10 +240,6 @@ class MainApp(tk.Frame):
             self.server = None
             tk.messagebox.showwarning(title="Invalid DS Server Address",
                                       message="Invalid DS Server Address")
-        
-        # You must implement this!
-        # You must configure and instantiate your
-        # DirectMessenger instance after this line.
 
     def publish(self, message:str):
         self.body.insert_user_message(message)
@@ -246,6 +251,7 @@ class MainApp(tk.Frame):
         else:
             message_list = self.direct_messenger.retrieve_new()
             for message in message_list:
+                self.add_contact(message.recipient)
                 if self.recipient == message.recipient:
                     self.body.insert_contact_message(message=message.message)
 
@@ -302,7 +308,7 @@ class MainApp(tk.Frame):
                 self.username, self.password, self.server = None, None, None
                 self.direct_messenger = None
                 self.footer.change_display_text("Please Open or Configure User Profile")
-        
+
     def _draw(self):
         # Build a menu and add it to the root frame.
         menu_bar = tk.Menu(self.root)
