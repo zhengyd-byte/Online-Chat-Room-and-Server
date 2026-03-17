@@ -3,11 +3,12 @@ This module provides classes to build GUI for
 Direct Message Chat
 """
 import tkinter as tk
-from tkinter import ttk, filedialog, simpledialog
+from tkinter import ttk, filedialog, simpledialog, messagebox
 from pathlib import Path
 from ds_messenger import DirectMessenger
 from Profile import Profile, DsuFileError
 from ds_client import DsuServerError
+
 
 class Body(tk.Frame):
     def __init__(self, root, recipient_selected_callback=None):
@@ -42,16 +43,16 @@ class Body(tk.Frame):
             entry = contact[:24] + "..."
         id = self.posts_tree.insert('', id, id, text=contact)
 
-    def insert_user_message(self, message:str):
+    def insert_user_message(self, message: str):
         self.entry_editor.insert(1.0, message + '\n', 'entry-right')
 
-    def insert_contact_message(self, message:str):
+    def insert_contact_message(self, message: str):
         self.entry_editor.insert(1.0, message + '\n', 'entry-left')
 
     def get_text_entry(self) -> str:
         return self.message_editor.get('1.0', 'end').rstrip()
 
-    def set_text_entry(self, text:str):
+    def set_text_entry(self, text: str):
         self.message_editor.delete(1.0, tk.END)
         self.message_editor.insert(1.0, text)
 
@@ -116,7 +117,7 @@ class Footer(tk.Frame):
 
     def display_message(self, message: str, color: str):
         self.footer_label.configure(text=message, fg=color)
-        self.root.after(3000, lambda :
+        self.root.after(3000, lambda:
                         self.footer_label.configure(text=self.display_text,
                                                     fg="black"))
 
@@ -186,7 +187,7 @@ class MainApp(tk.Frame):
         # call the _draw method to pack the widgets
         # into the root frame
         self._draw()
-        self.body.insert_contact("studentexw23") # adding one example student.
+        self.body.insert_contact("studentexw23")  # adding one example student.
 
     def send_message(self):
         # You must implement this!
@@ -220,6 +221,7 @@ class MainApp(tk.Frame):
             self.username = ud.user
             self.password = ud.pwd
             self.server = ud.server
+            print(self.username, self.password, type(self.server))
             if self.username is None or self.password is None or self.server is None:
                 pass
             else:
@@ -229,19 +231,31 @@ class MainApp(tk.Frame):
                 self.footer.display_message("Ready.", "green")
                 self.footer.change_display_text("Ready.")
         except KeyError:
+            if self.username == "":
+                messagebox.showwarning(title="Username Can't Be Empty",
+                                       message="Username Can't Be Empty")
+            elif self.password == "":
+                messagebox.showwarning(title="Password Can't Be Empty",
+                                       message="Password Can't Be Empty")
+            else:
+                messagebox.showwarning(title="Invalid Username or Password",
+                                       message="Invalid Username or Password")
             self.username = None
             self.password = None
             self.server = None
-            tk.messagebox.showwarning(title="Invalid Username or Password",
-                                      message="Invalid Username or Password")
-        except DsuServerError:
-            self.username = None
-            self.password = None
-            self.server = None
-            tk.messagebox.showwarning(title="Invalid DS Server Address",
-                                      message="Invalid DS Server Address")
 
-    def publish(self, message:str):
+        except DsuServerError:
+            if self.server == "":
+                messagebox.showwarning(title="Server Address Can't Be Empty",
+                                       message="Server Address Can't Be Empty")
+            else:
+                messagebox.showwarning(title="Invalid DS Server Address",
+                                       message="Invalid DS Server Address")
+            self.username = None
+            self.password = None
+            self.server = None
+
+    def publish(self, message: str):
         self.body.insert_user_message(message)
 
     def check_new(self):
@@ -260,24 +274,23 @@ class MainApp(tk.Frame):
         self.filepath = filedialog.asksaveasfilename()
         if self.filepath[-4:] == ".dsu":
             Path(self.filepath).touch()
-
             if self.username is None and self.password is None and self.server is None:
                 ud = NewContactDialog(self.root, "Configure Profile",
-                                    self.username, self.password, self.server)
+                                      self.username, self.password, self.server)
                 profile = Profile(dsuserver=ud.server,
-                                username=ud.user,
-                                password=ud.pwd)
+                                  username=ud.user,
+                                  password=ud.pwd)
                 profile.save_profile(self.filepath)
             else:
                 profile = Profile(dsuserver=self.server,
-                                username=self.username,
-                                password=self.password)
+                                  username=self.username,
+                                  password=self.password)
                 profile.save_profile(self.filepath)
         elif self.filepath == "":
             pass
         else:
-            tk.messagebox.showwarning(title="Invalid File Type",
-                                      message="extension must be .dsu")
+            messagebox.showwarning(title="Invalid File Type",
+                                   message="extension must be .dsu")
 
     def load_profile(self):
         try:
@@ -289,23 +302,23 @@ class MainApp(tk.Frame):
             self.password = profile.password
             self.server = profile.dsuserver
             self.direct_messenger = DirectMessenger(dsuserver=self.server,
-                                                username=self.username,
-                                                password=self.password)
+                                                    username=self.username,
+                                                    password=self.password)
             self.footer.display_message("Ready.", "green")
             self.footer.change_display_text("Ready.")
         except DsuFileError:
             if self.filepath == "":
                 pass
             else:
-                tk.messagebox.showwarning(title="Invalid File Type",
-                                          message="not a dsu file")
+                messagebox.showwarning(title="Invalid File Type",
+                                       message="not a dsu file")
 
     def close_profile(self):
-        if None == self.username == self.password == self.server:
+        if self.username is None and self.password is None and self.server is None:
             pass
         else:
-            if tk.messagebox.showwarning(title="Close Profile",
-                                         message="Really Close?"):
+            if messagebox.showwarning(title="Close Profile",
+                                      message="Really Close?"):
                 self.username, self.password, self.server = None, None, None
                 self.direct_messenger = None
                 self.footer.change_display_text("Please Open or Configure User Profile")
