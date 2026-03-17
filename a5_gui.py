@@ -161,11 +161,8 @@ class NewContactDialog(tk.simpledialog.Dialog):
 
     def apply(self):
         self.user = self.username_entry.get()
-        self.username_entry.delete(0, tk.END)
         self.pwd = self.password_entry.get()
-        self.password_entry.delete(0, tk.END)
         self.server = self.server_entry.get()
-        self.server_entry.delete(0, tk.END)
 
 
 class MainApp(tk.Frame):
@@ -214,7 +211,6 @@ class MainApp(tk.Frame):
             self.username = ud.user
             self.password = ud.pwd
             self.server = ud.server
-            print(self.username, self.password, self.server)
             if self.username is None or self.password is None or self.server is None:
                 pass
             else:
@@ -224,9 +220,15 @@ class MainApp(tk.Frame):
                 self.footer.display_message("Ready.", "green")
                 self.footer.change_display_text("Ready.")
         except KeyError:
+            self.username = None
+            self.password = None
+            self.server = None
             tk.messagebox.showwarning(title="Invalid Username or Password",
                                       message="Invalid Username or Password")
         except DsuServerError:
+            self.username = None
+            self.password = None
+            self.server = None
             tk.messagebox.showwarning(title="Invalid DS Server Address",
                                       message="Invalid DS Server Address")
         

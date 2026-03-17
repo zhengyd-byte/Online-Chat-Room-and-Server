@@ -40,10 +40,10 @@ class DirectMessenger:
             else:
                 self.token = None
             Client.disconnect(_conn)
-        except KeyError:
-            raise KeyError
-        except Client.DsuServerError:
-            raise Client.DsuServerError
+        except KeyError as exc:
+            raise KeyError from exc
+        except Client.DsuServerError as exc:
+            raise Client.DsuServerError from exc
 
     def send(self, message: str, recipient: str) -> bool:
         """
