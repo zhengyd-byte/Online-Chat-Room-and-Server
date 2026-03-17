@@ -245,6 +245,8 @@ class Profile:
                 self.friend.append(d_message.recipient)
             if d_message.recipient not in self.r_message.keys():
                 self.r_message[d_message.recipient] = []
+            if d_message.recipient not in self.s_message.keys():
+                self.s_message[d_message.recipient] = []
             message = Post(d_message.message, d_message.timestamp)
             self.r_message[d_message.recipient].append(message)
 
@@ -262,6 +264,8 @@ class Profile:
             self.friend.append(recipient)
         if recipient not in self.s_message.keys():
             self.s_message[recipient] = []
+        if recipient not in self.r_message.keys():
+            self.r_message[recipient] = []
         message = Post(message)
         self.s_message[recipient].append(message)
 

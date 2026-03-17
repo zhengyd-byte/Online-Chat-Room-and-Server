@@ -45,6 +45,11 @@ class Body(tk.Frame):
             entry = contact
         id = self.posts_tree.insert('', id, id, text=entry)
 
+    def clear_contact_tree(self):
+        self._contacts = [str]
+        for item in self.posts_tree.get_children():
+            self.posts_tree.delete(item)
+
     def insert_user_message(self, message: str):
         self.entry_editor.insert(1.0, message + '\n', 'entry-right')
 
@@ -57,6 +62,10 @@ class Body(tk.Frame):
     def set_text_entry(self, text: str):
         self.message_editor.delete(1.0, tk.END)
         self.message_editor.insert(1.0, text)
+
+    def set_message_entry(self, text: str):
+        self.entry_editor.delete(1.0, tk.END)
+        self.entry_editor.insert(1.0, text)
 
     def _draw(self):
         posts_frame = tk.Frame(master=self, width=250)
@@ -221,6 +230,7 @@ class MainApp(tk.Frame):
         message_list = []
         r_message = self.profile.r_message
         s_message = self.profile.s_message
+        self.body.set_message_entry("")
         for recipient, message in r_message.items():
             if recipient == self.recipient:
                 message_list += message
@@ -338,6 +348,9 @@ class MainApp(tk.Frame):
             if messagebox.showwarning(title="Close Profile",
                                       message="Really Close?"):
                 self.profile.save_profile(self.filepath)
+                self.body.set_message_entry("")
+                self.body.set_text_entry("")
+                self.body.clear_contact_tree()
                 self.username, self.password, self.server = None, None, None
                 self.direct_messenger = None
                 self.footer.change_display_text("Please Open or Configure User Profile")
