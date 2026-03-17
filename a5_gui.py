@@ -251,7 +251,8 @@ class MainApp(tk.Frame):
         else:
             message_list = self.direct_messenger.retrieve_new()
             for message in message_list:
-                self.add_contact(message.recipient)
+                if not self.body.check_contact(message.recipient):
+                    self.body.insert_contact(message.recipient)
                 if self.recipient == message.recipient:
                     self.body.insert_contact_message(message=message.message)
 
