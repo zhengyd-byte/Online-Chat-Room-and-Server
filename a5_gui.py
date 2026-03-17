@@ -92,7 +92,7 @@ class Footer(tk.Frame):
         self.root = root
         self._send_callback = send_callback
         self._add_user_callback = add_user_callback
-        self.display_text = "Please Load Profile"
+        self.display_text = "Please Open or Configure User Profile"
         self._draw()
 
     def send_click(self):
@@ -103,8 +103,15 @@ class Footer(tk.Frame):
         if self._add_user_callback is not None:
             self._add_user_callback()
     
-    def change_display_text(self, text: str):
-        self.display_text = text
+    def change_display_text(self, message: str):
+        self.display_text = message
+        self.footer_label.configure(text=self.display_text)
+
+    def display_message(self, message: str, color: str):
+        self.footer_label.configure(text=message, fg=color)
+        self.root.after(3000, lambda : 
+                        self.footer_label.configure(text=self.display_text,
+                                                    fg="black"))
 
     def _draw(self):
         save_button = tk.Button(master=self, text="Send", width=20)
@@ -114,11 +121,11 @@ class Footer(tk.Frame):
         # the send_click() function.
         save_button.pack(fill=tk.BOTH, side=tk.RIGHT, padx=5, pady=5)
 
-        add_user_button = tk.Button(master=self, text="Add User", width=20)
+        add_user_button = tk.Button(master=self, text="Add Contact", width=20)
         add_user_button.configure(command=self.add_user_click)
         add_user_button.pack(fill=tk.BOTH, side=tk.RIGHT, padx=5, pady=5)
 
-        self.footer_label = tk.Label(master=self, text="Please Load Profile")
+        self.footer_label = tk.Label(master=self, text=self.display_text)
 
         self.footer_label.pack(fill=tk.BOTH, side=tk.LEFT, padx=5)
 
@@ -181,7 +188,7 @@ class MainApp(tk.Frame):
             self.direct_messenger.send(message=message, recipient=self.recipient)
             self.publish(message)
         else:
-            pass
+            self.footer.display_message("No Profile Loaded Yet", "red")
 
     def add_contact(self):
         # You must implement this!
@@ -197,14 +204,21 @@ class MainApp(tk.Frame):
         self.recipient = recipient
 
     def configure_server(self):
-        ud = NewContactDialog(self.root, "Configure Account",
-                              self.username, self.password, self.server)
-        self.username = ud.user
-        self.password = ud.pwd
-        self.server = ud.server
-        self.direct_messenger = DirectMessenger(dsuserver=self.server,
-                                                username=self.username,
-                                                password=self.password)
+        try:
+            ud = NewContactDialog(self.root, "Configure Account",
+                                  self.username, self.password, self.server)
+            self.username = ud.user
+            self.password = ud.pwd
+            self.server = ud.server
+            self.direct_messenger = DirectMessenger(dsuserver=self.server,
+                                                    username=self.username,
+                                                    password=self.password)
+            self.footer.display_message("Ready.", "green")
+            self.footer.change_display_text("Ready.")
+        except DsuFileError:
+            tk.messagebox.showwarning(title="Invalid File Type",
+                                      message="extension must be .dsu")
+        
         # You must implement this!
         # You must configure and instantiate your
         # DirectMessenger instance after this line.
@@ -257,6 +271,8 @@ class MainApp(tk.Frame):
             self.direct_messenger = DirectMessenger(dsuserver=self.server,
                                                 username=self.username,
                                                 password=self.password)
+            self.footer.display_message("Ready.", "green")
+            self.footer.change_display_text("Ready.")
         except DsuFileError:
             if self.filepath == "":
                 pass
@@ -272,6 +288,7 @@ class MainApp(tk.Frame):
                                          message="Really Close?"):
                 self.username, self.password, self.server = None, None, None
                 self.direct_messenger = None
+                self.footer.change_display_text("Please Open or Configure User Profile")
         
     def _draw(self):
         # Build a menu and add it to the root frame.
@@ -288,7 +305,7 @@ class MainApp(tk.Frame):
         menu_bar.add_cascade(menu=settings_file, label='Settings')
         settings_file.add_command(label='Add Contact',
                                   command=self.add_contact)
-        settings_file.add_command(label='Configure DS Server',
+        settings_file.add_command(label='Configure User Profile',
                                   command=self.configure_server)
 
         # The Body and Footer classes must be initialized and
