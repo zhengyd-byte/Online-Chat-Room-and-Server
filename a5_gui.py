@@ -41,7 +41,9 @@ class Body(tk.Frame):
     def _insert_contact_tree(self, id, contact: str):
         if len(contact) > 25:
             entry = contact[:24] + "..."
-        id = self.posts_tree.insert('', id, id, text=contact)
+        else:
+            entry = contact
+        id = self.posts_tree.insert('', id, id, text=entry)
 
     def insert_user_message(self, message: str):
         self.entry_editor.insert(1.0, message + '\n', 'entry-right')
@@ -182,19 +184,22 @@ class MainApp(tk.Frame):
         self.recipient = None
         self.direct_messenger = None
         self.filepath = None
+        self.profile = None
 
         # After all initialization is complete,
         # call the _draw method to pack the widgets
         # into the root frame
         self._draw()
-        self.body.insert_contact("studentexw23")  # adding one example student.
 
     def send_message(self):
         # You must implement this!
         if isinstance(self.direct_messenger, DirectMessenger):
             message = self.body.get_text_entry()
+            self.profile.save_s_message(message, self.recipient)
+            self.profile.save_profile(self.filepath)
             self.direct_messenger.send(message=message, recipient=self.recipient)
             self.publish(message)
+            self.body.set_text_entry("")
         else:
             self.footer.display_message("No Profile Loaded Yet", "red")
 
@@ -213,6 +218,20 @@ class MainApp(tk.Frame):
 
     def recipient_selected(self, recipient):
         self.recipient = recipient
+        message_list = []
+        r_message = self.profile.r_message
+        s_message = self.profile.s_message
+        for recipient, message in r_message.items():
+            if recipient == self.recipient:
+                message_list += message
+        for recipient, message in s_message.items():
+            if recipient == self.recipient:
+                message_list += message
+        for message in message_list:
+            if message in r_message[recipient]:
+                self.body.insert_contact_message(message['entry'])
+            elif message in s_message[recipient]:
+                self.body.insert_user_message(message['entry'])
 
     def configure_server(self):
         try:
@@ -261,14 +280,11 @@ class MainApp(tk.Frame):
     def check_new(self):
         # You must implement this!
         if self.username is None and self.password is None and self.server is None:
-            pass
+            self.after(2000, self.check_new)
         else:
             message_list = self.direct_messenger.retrieve_new()
-            for message in message_list:
-                if not self.body.check_contact(message.recipient):
-                    self.body.insert_contact(message.recipient)
-                if self.recipient == message.recipient:
-                    self.body.insert_contact_message(message=message.message)
+            self.profile.save_r_message(message_list)
+            self.after(2000, self.check_new)
 
     def create_profile(self):
         self.filepath = filedialog.asksaveasfilename()
@@ -277,15 +293,15 @@ class MainApp(tk.Frame):
             if self.username is None and self.password is None and self.server is None:
                 ud = NewContactDialog(self.root, "Configure Profile",
                                       self.username, self.password, self.server)
-                profile = Profile(dsuserver=ud.server,
-                                  username=ud.user,
-                                  password=ud.pwd)
-                profile.save_profile(self.filepath)
+                self.profile = Profile(dsuserver=ud.server,
+                                       username=ud.user,
+                                       password=ud.pwd)
+                self.profile.save_profile(self.filepath)
             else:
-                profile = Profile(dsuserver=self.server,
-                                  username=self.username,
-                                  password=self.password)
-                profile.save_profile(self.filepath)
+                self.profile = Profile(dsuserver=self.server,
+                                       username=self.username,
+                                       password=self.password)
+                self.profile.save_profile(self.filepath)
         elif self.filepath == "":
             pass
         else:
@@ -296,16 +312,18 @@ class MainApp(tk.Frame):
         try:
             self.filepath = filedialog.askopenfilename()
 
-            profile = Profile()
-            profile.load_profile(self.filepath)
-            self.username = profile.username
-            self.password = profile.password
-            self.server = profile.dsuserver
+            self.profile = Profile()
+            self.profile.load_profile(self.filepath)
+            self.username = self.profile.username
+            self.password = self.profile.password
+            self.server = self.profile.dsuserver
             self.direct_messenger = DirectMessenger(dsuserver=self.server,
                                                     username=self.username,
                                                     password=self.password)
             self.footer.display_message("Ready.", "green")
             self.footer.change_display_text("Ready.")
+            for friends in self.profile.friend:
+                self.body.insert_contact(friends)
         except DsuFileError:
             if self.filepath == "":
                 pass
@@ -319,6 +337,7 @@ class MainApp(tk.Frame):
         else:
             if messagebox.showwarning(title="Close Profile",
                                       message="Really Close?"):
+                self.profile.save_profile(self.filepath)
                 self.username, self.password, self.server = None, None, None
                 self.direct_messenger = None
                 self.footer.change_display_text("Please Open or Configure User Profile")

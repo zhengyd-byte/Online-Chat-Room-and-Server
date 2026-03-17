@@ -159,3 +159,6 @@ if __name__ == "__main__":
     list_message = profile3.retrieve_all()
     for i in list_message:
         print(i.recipient, i.timestamp, i.message)
+    list_message = profile2.retrieve_all()
+    for i in list_message:
+        print(i.recipient, i.timestamp, i.message)

@@ -19,7 +19,7 @@
 import json
 import time
 from pathlib import Path
-
+import ds_messenger as ds
 
 """
 DsuFileError is a custom exception handler
@@ -219,6 +219,9 @@ class Profile:
                 for post_obj in obj['_posts']:
                     post = Post(post_obj['entry'], post_obj['timestamp'])
                     self._posts.append(post)
+                self.s_message = obj['s_message']
+                self.r_message = obj['r_message']
+                self.friend = obj['friend']
                 f.close()
             except Exception as ex:
                 raise DsuProfileError(ex)
@@ -261,3 +264,13 @@ class Profile:
             self.s_message[recipient] = []
         message = Post(message)
         self.s_message[recipient].append(message)
+
+# if __name__ == "__main__":
+#     profile2 = Profile()
+#     profile2.load_profile("/Users/dong/Desktop/journal2.dsu")
+#     profile = ds.DirectMessenger(dsuserver="clotho.ics.uci.edu",
+#                                username="_test_user42",
+#                                password="Djc122436480.")
+#     list = profile.retrieve_all()
+#     profile2.save_r_message(list)
+#     profile2.save_profile("/Users/dong/Desktop/journal2.dsu")
