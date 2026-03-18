@@ -183,12 +183,12 @@ class Footer(tk.Frame):
         if self._add_user_callback is not None:
             self._add_user_callback()
 
-    def change_display_text(self, message: str, color: str):
+    def change_display_text(self, message: str):
         """
         the command to change text displayed in the corner
         """
         self.display_text = message
-        self.footer_label.configure(text=self.display_text, fg=color)
+        self.footer_label.configure(text=self.display_text)
 
     def display_message(self, message: str, color: str):
         """
@@ -280,7 +280,9 @@ class MainApp(tk.Frame):
         This method send a message to selected contact in
         Treeview frame
         """
-        if isinstance(self.direct_messenger, DirectMessenger):
+        if self.recipient is None:
+            self.footer.display_message("Please select a contact", "red")
+        elif isinstance(self.direct_messenger, DirectMessenger):
             message = self.body.get_text_entry()
             if "@lastfm" in message:
                 last_fm = LastFM()
@@ -337,7 +339,7 @@ class MainApp(tk.Frame):
         load message in DSU profile when select a node in
         Treeview frame
         """
-        self.footer.change_display_text("Ready.", "black")
+        self.footer.change_display_text("Ready")
         self.recipient = recipient
         raw_message_list = []
         message_list = []
@@ -389,11 +391,19 @@ class MainApp(tk.Frame):
                                                         username=self.username,
                                                         password=self.password)
                 if self.filepath is None:
-                    self.create_profile()
+                    self.filepath = filedialog.asksaveasfilename()
+                    if self.filepath[-4:] == ".dsu":
+                        Path(self.filepath).touch()
+                        self.profile = Profile(dsuserver=self.server,
+                                               username=self.username,
+                                               password=self.password)
+                        self.profile.save_profile(self.filepath)
+                    elif self.filepath == "":
+                        raise FileExistsError
                 else:
                     self.profile.save_profile(self.filepath)
                 self.footer.display_message("Ready.", "green")
-                self.footer.change_display_text("Ready.", "black")
+                self.footer.change_display_text("Ready.")
         except KeyError:
             if self.username == "":
                 messagebox.showwarning(title="Username Can't Be Empty",
@@ -419,6 +429,13 @@ class MainApp(tk.Frame):
             self.password = None
             self.server = None
 
+        except FileExistsError:
+            self.username, self.password, self.server = None, None, None
+            self.direct_messenger = None
+            self.filepath = None
+            self.footer.change_display_text("Please Open or "
+                                            "Configure User Profile")
+
     def publish(self, message: str):
         """
         show the message send by user on editor Frame
@@ -438,7 +455,8 @@ class MainApp(tk.Frame):
             else:
                 message_list = self.direct_messenger.retrieve_new()
                 if message_list != []:
-                    self.footer.change_display_text("New message", "green")
+                    self.footer.display_message("New message", "green")
+                    self.footer.change_display_text("New message")
                 for message in message_list:
                     if message.recipient not in self.profile.friend:
                         self.body.insert_contact(message.recipient)
@@ -491,7 +509,7 @@ class MainApp(tk.Frame):
                                                     username=self.username,
                                                     password=self.password)
             self.footer.display_message("Ready.", "green")
-            self.footer.change_display_text("Ready.", "black")
+            self.footer.change_display_text("Ready.")
             for friends in self.profile.friend:
                 self.body.insert_contact(friends)
         except DsuFileError:
@@ -527,9 +545,8 @@ class MainApp(tk.Frame):
                 self.body.clear_contact_tree()
                 self.username, self.password, self.server = None, None, None
                 self.direct_messenger = None
-                self.footer.change_display_text("Please Open or"
-                                                "Configure User Profile",
-                                                "black")
+                self.footer.change_display_text("Please Open or "
+                                                "Configure User Profile")
 
     def _draw(self):
         # Build a menu and add it to the root frame.
@@ -546,6 +563,8 @@ class MainApp(tk.Frame):
         menu_bar.add_cascade(menu=settings_file, label='Settings')
         settings_file.add_command(label='Add Contact',
                                   command=self.add_contact)
+        settings_file.add_command(label='Remove Contact',
+                                  command=self.remove_contact)
         settings_file.add_command(label='Configure User Profile',
                                   command=self.configure_server)
 
