@@ -16,7 +16,6 @@ OW_API = "2571bd229aca5f24a1f48caab22c7bec"
 LFM_API = "f1514e9ac0350e594d7c1acc59adb772"
 
 
-
 class Body(tk.Frame):
     def __init__(self, root, recipient_selected_callback=None):
         tk.Frame.__init__(self, root)
@@ -29,10 +28,13 @@ class Body(tk.Frame):
         self._draw()
 
     def node_select(self, event):
-        index = int(self.posts_tree.selection()[0])
-        entry = self._contacts[index]
-        if self._select_callback is not None:
-            self._select_callback(entry)
+        try:
+            index = int(self.posts_tree.selection()[0])
+            entry = self._contacts[index]
+            if self._select_callback is not None:
+                self._select_callback(entry)
+        except IndexError:
+            pass
 
     def insert_contact(self, contact: str):
         self._contacts.append(contact)
@@ -223,7 +225,8 @@ class MainApp(tk.Frame):
                 message = open_weather.transclude(message)
             self.profile.save_s_message(message, self.recipient)
             self.profile.save_profile(self.filepath)
-            self.direct_messenger.send(message=message, recipient=self.recipient)
+            self.direct_messenger.send(message=message,
+                                       recipient=self.recipient)
             self.publish(message)
             self.body.set_text_entry("")
         else:
@@ -291,6 +294,10 @@ class MainApp(tk.Frame):
                 self.direct_messenger = DirectMessenger(dsuserver=self.server,
                                                         username=self.username,
                                                         password=self.password)
+                if self.filepath is None:
+                    self.create_profile()
+                else:
+                    self.profile.save_profile(self.filepath)
                 self.footer.display_message("Ready.", "green")
                 self.footer.change_display_text("Ready.", "black")
         except KeyError:
@@ -330,6 +337,9 @@ class MainApp(tk.Frame):
                 message_list = self.direct_messenger.retrieve_new()
                 if message_list != []:
                     self.footer.change_display_text("New message", "green")
+                for message in message_list:
+                    if message.recipient not in self.profile.friend:
+                        self.body.insert_contact(message.recipient)
                 self.profile.save_r_message(message_list)
                 self.after(2000, self.check_new)
         except AttributeError:

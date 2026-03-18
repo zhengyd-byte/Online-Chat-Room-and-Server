@@ -260,11 +260,11 @@ class Profile:
 
         friend is a list of recipient user send message to
         """
-        if recipient not in self.friend:
+        if recipient not in self.friend and recipient is not None:
             self.friend.append(recipient)
-        if recipient not in self.s_message.keys():
+        if recipient not in self.s_message.keys() and recipient is not None:
             self.s_message[recipient] = []
-        if recipient not in self.r_message.keys():
+        if recipient not in self.r_message.keys() and recipient is not None:
             self.r_message[recipient] = []
         message = Post(message)
         self.s_message[recipient].append(message)
