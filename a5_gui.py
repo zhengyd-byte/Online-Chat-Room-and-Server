@@ -234,13 +234,16 @@ class MainApp(tk.Frame):
         # Hint: check how to use tk.simpledialog.askstring to retrieve
         # the name of the new contact, and then use one of the body
         # methods to add the contact to your contact list
-        new_contact_entry = simpledialog.askstring("Add contact",
-                                                   "Input new contact:", parent=self.root)
-        if new_contact_entry is not None and not new_contact_entry.isspace():
-            if not self.body.check_contact(new_contact_entry):
-                self.body.insert_contact(new_contact_entry)
-            else:
-                self.footer.display_message("Can't Add Repeat Contact", "red")
+        if isinstance(self.direct_messenger, DirectMessenger):
+            new_contact_entry = simpledialog.askstring("Add contact",
+                                                       "Input new contact:",
+                                                       parent=self.root)
+            if new_contact_entry is not None and not new_contact_entry.isspace():
+                if not self.body.check_contact(new_contact_entry):
+                    self.body.insert_contact(new_contact_entry)
+                    self.profile.friend.append(new_contact_entry)
+                else:
+                    self.footer.display_message("Can't Add Repeat Contact", "red")
 
     def recipient_selected(self, recipient):
         self.footer.change_display_text("Ready.", "black")
@@ -282,7 +285,6 @@ class MainApp(tk.Frame):
             self.username = ud.user
             self.password = ud.pwd
             self.server = ud.server
-            print(self.username, self.password, type(self.server))
             if self.username is None or self.password is None or self.server is None:
                 pass
             else:
@@ -321,13 +323,16 @@ class MainApp(tk.Frame):
 
     def check_new(self):
         # You must implement this!
-        if self.username is None and self.password is None and self.server is None:
-            self.after(2000, self.check_new)
-        else:
-            message_list = self.direct_messenger.retrieve_new()
-            if message_list != []:
-                self.footer.change_display_text("New message", "green")
-            self.profile.save_r_message(message_list)
+        try:
+            if self.username is None or self.password is None or self.server is None:
+                self.after(2000, self.check_new)
+            else:
+                message_list = self.direct_messenger.retrieve_new()
+                if message_list != []:
+                    self.footer.change_display_text("New message", "green")
+                self.profile.save_r_message(message_list)
+                self.after(2000, self.check_new)
+        except AttributeError:
             self.after(2000, self.check_new)
 
     def create_profile(self):
@@ -373,8 +378,17 @@ class MainApp(tk.Frame):
             if self.filepath == "":
                 pass
             else:
+                self.username = None
+                self.password = None
+                self.server = None
                 messagebox.showwarning(title="Invalid File Type",
                                        message="not a dsu file")
+        except DsuServerError:
+                self.username = None
+                self.password = None
+                self.server = None
+                messagebox.showwarning(message="Error occurred when " \
+                                       "connecting to the Server")
 
     def close_profile(self):
         if self.username is None and self.password is None and self.server is None:
