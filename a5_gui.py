@@ -51,6 +51,17 @@ class Body(tk.Frame):
         tree_id = len(self._contacts) - 1
         self._insert_contact_tree(tree_id, contact)
 
+    def change_contact_color(self, contact: str, color: str):
+        """
+        change color of contact that exist in Treeview Frame
+        """
+        self.posts_tree.tag_configure('black_text', foreground='black')
+        self.posts_tree.tag_configure('red_text', foreground='red')
+        tree_id = self._contacts.index(contact)
+        self.posts_tree.delete(tree_id)
+        self.posts_tree.insert('', tree_id, tree_id, text=contact, tags=color)
+
+
     def check_contact(self, contact: str):
         """
         check is a string contact is in Treeview Frame
@@ -340,7 +351,8 @@ class MainApp(tk.Frame):
         load message in DSU profile when select a node in
         Treeview frame
         """
-        self.footer.change_display_text("Ready")
+        self.footer.change_display_text("Ready.")
+        self.body.change_contact_color(recipient, "black_text")
         self.recipient = recipient
         raw_message_list = []
         message_list = []
@@ -455,12 +467,14 @@ class MainApp(tk.Frame):
                 self.after(2000, self.check_new)
             else:
                 message_list = self.direct_messenger.retrieve_new()
-                if message_list != []:
-                    self.footer.display_message("New message", "green")
-                    self.footer.change_display_text("New message")
                 for message in message_list:
+                    if message_list != []:
+                        self.footer.display_message("New message", "green")
+                        self.footer.change_display_text("New message")
                     if message.recipient not in self.profile.friend:
-                        self.body.insert_contact(message.recipient)
+                        self.body.insert_contact(message.recipient)    
+                    self.body.change_contact_color(message.recipient,
+                                                   "red_text")
                 self.profile.save_r_message(message_list)
                 self.after(2000, self.check_new)
         except AttributeError:
