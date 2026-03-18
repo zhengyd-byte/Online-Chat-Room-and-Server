@@ -241,12 +241,14 @@ class MainApp(tk.Frame):
             new_contact_entry = simpledialog.askstring("Add contact",
                                                        "Input new contact:",
                                                        parent=self.root)
-            if new_contact_entry is not None and not new_contact_entry.isspace():
+            if (new_contact_entry is not None and
+                    not new_contact_entry.isspace()):
                 if not self.body.check_contact(new_contact_entry):
                     self.body.insert_contact(new_contact_entry)
                     self.profile.friend.append(new_contact_entry)
                 else:
-                    self.footer.display_message("Can't Add Repeat Contact", "red")
+                    self.footer.display_message("Can't "
+                                                "Add Repeat Contact", "red")
 
     def recipient_selected(self, recipient):
         self.footer.change_display_text("Ready.", "black")
@@ -288,7 +290,8 @@ class MainApp(tk.Frame):
             self.username = ud.user
             self.password = ud.pwd
             self.server = ud.server
-            if self.username is None or self.password is None or self.server is None:
+            if (self.username is None or self.password
+                    is None or self.server is None):
                 pass
             else:
                 self.direct_messenger = DirectMessenger(dsuserver=self.server,
@@ -331,7 +334,8 @@ class MainApp(tk.Frame):
     def check_new(self):
         # You must implement this!
         try:
-            if self.username is None or self.password is None or self.server is None:
+            if (self.username is None or self.password
+                    is None or self.server is None):
                 self.after(2000, self.check_new)
             else:
                 message_list = self.direct_messenger.retrieve_new()
@@ -349,9 +353,11 @@ class MainApp(tk.Frame):
         self.filepath = filedialog.asksaveasfilename()
         if self.filepath[-4:] == ".dsu":
             Path(self.filepath).touch()
-            if self.username is None and self.password is None and self.server is None:
+            if (self.username is None and self.password
+                    is None and self.server is None):
                 ud = NewContactDialog(self.root, "Configure Profile",
-                                      self.username, self.password, self.server)
+                                      self.username, self.password,
+                                      self.server)
                 self.profile = Profile(dsuserver=ud.server,
                                        username=ud.user,
                                        password=ud.pwd)
@@ -394,14 +400,15 @@ class MainApp(tk.Frame):
                 messagebox.showwarning(title="Invalid File Type",
                                        message="not a dsu file")
         except DsuServerError:
-                self.username = None
-                self.password = None
-                self.server = None
-                messagebox.showwarning(message="Error occurred when " \
-                                       "connecting to the Server")
+            self.username = None
+            self.password = None
+            self.server = None
+            messagebox.showwarning(message="Error occurred when "
+                                   "connecting to the Server")
 
     def close_profile(self):
-        if self.username is None and self.password is None and self.server is None:
+        if (self.username is None and self.password
+                is None and self.server is None):
             pass
         else:
             if messagebox.showwarning(title="Close Profile",
@@ -412,7 +419,8 @@ class MainApp(tk.Frame):
                 self.body.clear_contact_tree()
                 self.username, self.password, self.server = None, None, None
                 self.direct_messenger = None
-                self.footer.change_display_text("Please Open or Configure User Profile",
+                self.footer.change_display_text("Please Open or"
+                                                "Configure User Profile",
                                                 "black")
 
     def _draw(self):
