@@ -77,6 +77,7 @@ class Body(tk.Frame):
         tree_id = self._contacts.index(contact)
         self._contacts.remove(contact)
         self.posts_tree.delete(tree_id)
+        self.set_message_entry("")
 
     def clear_contact_tree(self):
         """
