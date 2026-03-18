@@ -17,6 +17,10 @@ LFM_API = "f1514e9ac0350e594d7c1acc59adb772"
 
 
 class Body(tk.Frame):
+    """
+    This class build the structure of GUI frame with a
+    Treeview frame, and two regular Frame
+    """
     def __init__(self, root, recipient_selected_callback=None):
         tk.Frame.__init__(self, root)
         self.root = root
@@ -28,6 +32,9 @@ class Body(tk.Frame):
         self._draw()
 
     def node_select(self, event):
+        """
+        command when selecting a node in Treeview Frame
+        """
         try:
             index = int(self.posts_tree.selection()[0])
             entry = self._contacts[index]
@@ -37,42 +44,69 @@ class Body(tk.Frame):
             pass
 
     def insert_contact(self, contact: str):
+        """
+        insert a contact to Treeview Frame
+        """
         self._contacts.append(contact)
-        id = len(self._contacts) - 1
-        self._insert_contact_tree(id, contact)
+        tree_id = len(self._contacts) - 1
+        self._insert_contact_tree(tree_id, contact)
 
     def check_contact(self, contact: str):
+        """
+        check is a string contact is in Treeview Frame
+        return a Boolean as response
+        """
         if contact in self._contacts:
             return True
-        else:
-            return False
+        return False
 
-    def _insert_contact_tree(self, id, contact: str):
+    def _insert_contact_tree(self, tree_id, contact: str):
+        """
+        insert a contact to Treeview Frame
+        """
         if len(contact) > 25:
             entry = contact[:24] + "..."
         else:
             entry = contact
-        id = self.posts_tree.insert('', id, id, text=entry)
+        self.posts_tree.insert('', tree_id, tree_id, text=entry)
 
     def clear_contact_tree(self):
+        """
+        delete all contact in Treeview Frame
+        """
         self._contacts = [str]
         for item in self.posts_tree.get_children():
             self.posts_tree.delete(item)
 
     def insert_user_message(self, message: str):
+        """
+        insert message of user in message Frame
+        """
         self.entry_editor.insert(1.0, message + '\n', 'entry-right')
 
     def insert_contact_message(self, message: str):
+        """
+        insert message of contact in message Frame
+        """
         self.entry_editor.insert(1.0, message + '\n', 'entry-left')
 
     def get_text_entry(self) -> str:
+        """
+        get user entry in editor Frame
+        """
         return self.message_editor.get('1.0', 'end').rstrip()
 
     def set_text_entry(self, text: str):
+        """
+        empty the user entry in editor Frame
+        """
         self.message_editor.delete(1.0, tk.END)
         self.message_editor.insert(1.0, text)
 
     def set_message_entry(self, text: str):
+        """
+        empty the message in message Frame
+        """
         self.entry_editor.delete(1.0, tk.END)
         self.entry_editor.insert(1.0, text)
 
@@ -115,6 +149,10 @@ class Body(tk.Frame):
 
 
 class Footer(tk.Frame):
+    """
+    This class build the structure and command for buttons
+    in GUI
+    """
     def __init__(self, root, send_callback=None, add_user_callback=None):
         tk.Frame.__init__(self, root)
         self.root = root
@@ -124,18 +162,30 @@ class Footer(tk.Frame):
         self._draw()
 
     def send_click(self):
+        """
+        the command of Send button
+        """
         if self._send_callback is not None:
             self._send_callback()
 
     def add_user_click(self):
+        """
+        the command of Add User button
+        """
         if self._add_user_callback is not None:
             self._add_user_callback()
 
     def change_display_text(self, message: str, color: str):
+        """
+        the command to change text displayed in the corner
+        """
         self.display_text = message
         self.footer_label.configure(text=self.display_text, fg=color)
 
     def display_message(self, message: str, color: str):
+        """
+        the command to temporarily change text displayed in the corner
+        """
         self.footer_label.configure(text=message, fg=color)
         self.root.after(3000, lambda:
                         self.footer_label.configure(text=self.display_text,
@@ -159,6 +209,9 @@ class Footer(tk.Frame):
 
 
 class NewContactDialog(tk.simpledialog.Dialog):
+    """
+    This class contribute a dialog box for configure DSU profile
+    """
     def __init__(self, root, title=None, user=None, pwd=None, server=None):
         self.root = root
         self.server = server
@@ -166,22 +219,23 @@ class NewContactDialog(tk.simpledialog.Dialog):
         self.pwd = pwd
         super().__init__(root, title)
 
-    def body(self, frame):
-        self.server_label = tk.Label(frame, width=30, text="DS Server Address")
+    def body(self, master):
+        self.server_label = tk.Label(master, width=30,
+                                     text="DS Server Address")
         self.server_label.pack()
-        self.server_entry = tk.Entry(frame, width=30)
+        self.server_entry = tk.Entry(master, width=30)
         self.server_entry.insert(tk.END, self.server or "")
         self.server_entry.pack()
 
-        self.username_label = tk.Label(frame, width=30, text="Username")
+        self.username_label = tk.Label(master, width=30, text="Username")
         self.username_label.pack()
-        self.username_entry = tk.Entry(frame, width=30)
+        self.username_entry = tk.Entry(master, width=30)
         self.username_entry.insert(tk.END, self.user or "")
         self.username_entry.pack()
 
-        self.password_label = tk.Label(frame, width=30, text="Password")
+        self.password_label = tk.Label(master, width=30, text="Password")
         self.password_label.pack()
-        self.password_entry = tk.Entry(frame, width=30)
+        self.password_entry = tk.Entry(master, width=30)
         self.password_entry.insert(tk.END, self.pwd or "")
         self.password_entry['show'] = '*'
         self.password_entry.pack()
@@ -193,6 +247,10 @@ class NewContactDialog(tk.simpledialog.Dialog):
 
 
 class MainApp(tk.Frame):
+    """
+    This class is the main part that instantiate Body and Footer
+    and provides basic methods for GUI to work
+    """
     def __init__(self, root):
         tk.Frame.__init__(self, root)
         self.root = root
@@ -210,7 +268,10 @@ class MainApp(tk.Frame):
         self._draw()
 
     def send_message(self):
-        # You must implement this!
+        """
+        This method send a message to selected contact in
+        Treeview frame
+        """
         if isinstance(self.direct_messenger, DirectMessenger):
             message = self.body.get_text_entry()
             if "@lastfm" in message:
@@ -233,6 +294,10 @@ class MainApp(tk.Frame):
             self.footer.display_message("No Profile Loaded Yet", "red")
 
     def add_contact(self):
+        """
+        add a contact based on input in the given simpledialog
+        entry box
+        """
         # You must implement this!
         # Hint: check how to use tk.simpledialog.askstring to retrieve
         # the name of the new contact, and then use one of the body
@@ -251,6 +316,10 @@ class MainApp(tk.Frame):
                                                 "Add Repeat Contact", "red")
 
     def recipient_selected(self, recipient):
+        """
+        load message in DSU profile when select a node in
+        Treeview frame
+        """
         self.footer.change_display_text("Ready.", "black")
         self.recipient = recipient
         raw_message_list = []
@@ -258,11 +327,11 @@ class MainApp(tk.Frame):
         r_message = self.profile.r_message
         s_message = self.profile.s_message
         self.body.set_message_entry("")
-        for recipient, message in r_message.items():
-            if recipient == self.recipient:
+        for key, message in r_message.items():
+            if key == self.recipient:
                 raw_message_list += message
-        for recipient, message in s_message.items():
-            if recipient == self.recipient:
+        for key, message in s_message.items():
+            if key == self.recipient:
                 raw_message_list += message
 
         while len(raw_message_list) > 0:
@@ -284,6 +353,11 @@ class MainApp(tk.Frame):
                 self.body.insert_user_message(message['entry'])
 
     def configure_server(self):
+        """
+        instantiate NewContactDialog class and get username, passsword
+        and server address from dialog box, then store the configuration
+        in a dsu file with given path
+        """
         try:
             ud = NewContactDialog(self.root, "Configure Account",
                                   self.username, self.password, self.server)
@@ -329,10 +403,17 @@ class MainApp(tk.Frame):
             self.server = None
 
     def publish(self, message: str):
+        """
+        show the message send by user on editor Frame
+        """
         self.body.insert_user_message(message)
 
     def check_new(self):
-        # You must implement this!
+        """
+        check new message send by other by request to server
+        if there is new message by new contact, add the
+        contact automatically
+        """
         try:
             if (self.username is None or self.password
                     is None or self.server is None):
@@ -350,6 +431,9 @@ class MainApp(tk.Frame):
             self.after(2000, self.check_new)
 
     def create_profile(self):
+        """
+        Create a DSU profile with NewContactDialog class
+        """
         self.filepath = filedialog.asksaveasfilename()
         if self.filepath[-4:] == ".dsu":
             Path(self.filepath).touch()
@@ -374,6 +458,9 @@ class MainApp(tk.Frame):
                                    message="extension must be .dsu")
 
     def load_profile(self):
+        """
+        load content from a DSU profile with selected path
+        """
         try:
             self.close_profile()
             self.filepath = filedialog.askopenfilename()
@@ -407,6 +494,10 @@ class MainApp(tk.Frame):
                                    "connecting to the Server")
 
     def close_profile(self):
+        """
+        reset username, password, and server
+        save current profile to DSU profile by given path
+        """
         if (self.username is None and self.password
                 is None and self.server is None):
             pass
@@ -449,40 +540,3 @@ class MainApp(tk.Frame):
         self.footer = Footer(self.root, send_callback=self.send_message,
                              add_user_callback=self.add_contact)
         self.footer.pack(fill=tk.BOTH, side=tk.BOTTOM)
-
-
-if __name__ == "__main__":
-    # All Tkinter programs start with a root window. We will name ours 'main'.
-    main = tk.Tk()
-
-    # 'title' assigns a text value to the Title Bar area of a window.
-    main.title("ICS 32 Distributed Social Messenger")
-
-    # This is just an arbitrary starting point. You can change the value
-    # around to see how the starting size of the window changes.
-    main.geometry("720x480")
-
-    # adding this option removes some legacy behavior with menus that
-    # some modern OSes don't support. If you're curious, feel free to comment
-    # out and see how the menu changes.
-    main.option_add('*tearOff', False)
-
-    # Initialize the MainApp class, which is the starting point for the
-    # widgets used in the program. All of the classes that we use,
-    # subclass Tk.Frame, since our root frame is main, we initialize
-    # the class with it.
-    app = MainApp(main)
-
-    # When update is called, we finalize the states of all widgets that
-    # have been configured within the root frame. Here, update ensures that
-    # we get an accurate width and height reading based on the types of widgets
-    # we have used. minsize prevents the root window from resizing too small.
-    # Feel free to comment it out and see how the resizing
-    # behavior of the window changes.
-    main.update()
-    main.minsize(main.winfo_width(), main.winfo_height())
-    id = main.after(2000, app.check_new)
-    print(id)
-    # And finally, start up the event loop for the program (you can find
-    # more on this in lectures of week 9 and 10).
-    main.mainloop()
