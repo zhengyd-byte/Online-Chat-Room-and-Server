@@ -61,7 +61,6 @@ class Body(tk.Frame):
         self.posts_tree.delete(tree_id)
         self.posts_tree.insert('', tree_id, tree_id, text=contact, tags=color)
 
-
     def check_contact(self, contact: str):
         """
         check is a string contact is in Treeview Frame
@@ -472,7 +471,7 @@ class MainApp(tk.Frame):
                         self.footer.display_message("New message", "green")
                         self.footer.change_display_text("New message")
                     if message.recipient not in self.profile.friend:
-                        self.body.insert_contact(message.recipient)    
+                        self.body.insert_contact(message.recipient)
                     self.body.change_contact_color(message.recipient,
                                                    "red_text")
                 self.profile.save_r_message(message_list)
