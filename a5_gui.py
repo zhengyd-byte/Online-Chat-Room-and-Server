@@ -122,9 +122,9 @@ class Footer(tk.Frame):
         if self._add_user_callback is not None:
             self._add_user_callback()
 
-    def change_display_text(self, message: str):
+    def change_display_text(self, message: str, color: str):
         self.display_text = message
-        self.footer_label.configure(text=self.display_text)
+        self.footer_label.configure(text=self.display_text, fg=color)
 
     def display_message(self, message: str, color: str):
         self.footer_label.configure(text=message, fg=color)
@@ -226,6 +226,7 @@ class MainApp(tk.Frame):
                 self.footer.display_message("Can't Add Repeat Contact", "red")
 
     def recipient_selected(self, recipient):
+        self.footer.change_display_text("Ready.", "black")
         self.recipient = recipient
         raw_message_list = []
         message_list = []
@@ -272,7 +273,7 @@ class MainApp(tk.Frame):
                                                         username=self.username,
                                                         password=self.password)
                 self.footer.display_message("Ready.", "green")
-                self.footer.change_display_text("Ready.")
+                self.footer.change_display_text("Ready.", "black")
         except KeyError:
             if self.username == "":
                 messagebox.showwarning(title="Username Can't Be Empty",
@@ -308,7 +309,7 @@ class MainApp(tk.Frame):
         else:
             message_list = self.direct_messenger.retrieve_new()
             if message_list != []:
-                self.footer.display_message("New message", "green")
+                self.footer.change_display_text("New message", "green")
             self.profile.save_r_message(message_list)
             self.after(2000, self.check_new)
 
@@ -336,6 +337,7 @@ class MainApp(tk.Frame):
 
     def load_profile(self):
         try:
+            self.close_profile()
             self.filepath = filedialog.askopenfilename()
 
             self.profile = Profile()
@@ -347,7 +349,7 @@ class MainApp(tk.Frame):
                                                     username=self.username,
                                                     password=self.password)
             self.footer.display_message("Ready.", "green")
-            self.footer.change_display_text("Ready.")
+            self.footer.change_display_text("Ready.", "black")
             for friends in self.profile.friend:
                 self.body.insert_contact(friends)
         except DsuFileError:
@@ -369,7 +371,8 @@ class MainApp(tk.Frame):
                 self.body.clear_contact_tree()
                 self.username, self.password, self.server = None, None, None
                 self.direct_messenger = None
-                self.footer.change_display_text("Please Open or Configure User Profile")
+                self.footer.change_display_text("Please Open or Configure User Profile",
+                                                "black")
 
     def _draw(self):
         # Build a menu and add it to the root frame.
