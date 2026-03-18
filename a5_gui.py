@@ -70,6 +70,14 @@ class Body(tk.Frame):
             entry = contact
         self.posts_tree.insert('', tree_id, tree_id, text=entry)
 
+    def remove_contact_tree(self, contact: str):
+        """
+        remove a contact in Treeview Frame
+        """
+        tree_id = self._contacts.index(contact)
+        self._contacts.remove(contact)
+        self.posts_tree.delete(tree_id)
+
     def clear_contact_tree(self):
         """
         delete all contact in Treeview Frame
@@ -314,6 +322,15 @@ class MainApp(tk.Frame):
                 else:
                     self.footer.display_message("Can't "
                                                 "Add Repeat Contact", "red")
+
+    def remove_contact(self):
+        """
+        remove a selected contact in Treeview frame
+        """
+        if self.recipient is None:
+            pass
+        else:
+            self.body.remove_contact_tree(self.recipient)
 
     def recipient_selected(self, recipient):
         """
