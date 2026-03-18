@@ -227,16 +227,30 @@ class MainApp(tk.Frame):
 
     def recipient_selected(self, recipient):
         self.recipient = recipient
+        raw_message_list = []
         message_list = []
         r_message = self.profile.r_message
         s_message = self.profile.s_message
         self.body.set_message_entry("")
         for recipient, message in r_message.items():
             if recipient == self.recipient:
-                message_list += message
+                raw_message_list += message
         for recipient, message in s_message.items():
             if recipient == self.recipient:
-                message_list += message
+                raw_message_list += message
+
+        while len(raw_message_list) > 0:
+            max_timestamp = 0
+            message = None
+            for messages in raw_message_list:
+                timestamp = float(messages['timestamp'])
+                if timestamp > max_timestamp:
+                    max_timestamp = int(timestamp)
+                    message = messages
+            message_list.append(message)
+            raw_message_list.remove(message)
+
+        message_list.reverse()
         for message in message_list:
             if message in r_message[recipient]:
                 self.body.insert_contact_message(message['entry'])
@@ -293,6 +307,8 @@ class MainApp(tk.Frame):
             self.after(2000, self.check_new)
         else:
             message_list = self.direct_messenger.retrieve_new()
+            if message_list != []:
+                self.footer.display_message("New message", "green")
             self.profile.save_r_message(message_list)
             self.after(2000, self.check_new)
 
