@@ -1,13 +1,28 @@
 """
 
 """
-
-def print_hi(name):
-    # 在下面的代码行中使用断点来调试脚本。
-    print(f'Hi, {name}')  # 按 F9 切换断点。
+import socket
+import server
 
 
 if __name__ == '__main__':
-    print_hi('PyCharm')
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as srv:
+        srv.bind((HOST, PORT))
+        srv.listen()
+
+        while True:
+            connection, address = srv.accept()
+            with connection:
+                print()
+                #pack connection to namedtuple
+                _conn = server.connection.init(connection)
+
+                while True:
+                    rec_msg = server.connection.listen(_conn)
+                    
+
+                print("client disconnected")
+
+
 
 
