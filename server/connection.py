@@ -4,7 +4,7 @@ This module provides functions to handling socket connection
 import socket
 from collections import namedtuple
 
-class ServerError(Exception):
+class DsuServerError(Exception):
     pass
 
 # Use namedtuple to pack multiple objects that are useful for
@@ -20,7 +20,7 @@ def init(sock: socket) -> Connection:
         f_send = sock.makefile("w")
         f_recv = sock.makefile("r")
     except:
-        raise ServerError
+        raise DsuServerError
     return Connection(
         socket = sock,
         send = f_send,
@@ -50,8 +50,7 @@ def _write_msg(_conn: Connection, msg: str):
         _conn.send.write(cmd + '\n')
         _conn.send.flush()
     except:
-        raise ServerError
-
+        raise DsuServerError
 
 def _read_msg(_conn: Connection) -> str:
     """
