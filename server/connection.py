@@ -5,9 +5,7 @@ import socket
 from collections import namedtuple
 
 class ServerError(Exception):
-    """
-
-    """
+    pass
 
 # Use namedtuple to pack multiple objects that are useful for
 # communicate over the socket connection
