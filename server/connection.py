@@ -29,3 +29,24 @@ def disconnect(_conn: Connection):
     """
     _conn.send.close()
     _conn.recv.close()
+
+def _write_msg(_conn: Connection, msg: str):
+    """
+    send a message to client,
+    appending a newline sequence and flushing the socket to
+    send the message immediately
+    """
+    try:
+        _conn.send.write(cmd + '\n')
+        _conn.send.flush()
+    except:
+        raise
+
+
+def _read_msg(_conn: Connection) -> str:
+    """
+    receive a message from client,
+    remove the newline sequence before return
+    """
+    msg = _conn.recv.readline()[:-1]
+    return msg
