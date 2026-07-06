@@ -1,16 +1,22 @@
 """
-
+This module is the main body to start the server
 """
 import socket
 import server
 
 
 def main():
+    """
+    get current IP address and start the server
+    """
     hostname = socket.gethostname()
     IPAddr = socket.gethostbyname(hostname)
     start_server(IPAddr, 2021)
 
 def start_server(host_address, host_port):
+    """
+    body code of starting the server
+    """
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as srv:
         srv.bind((host_address, host_port))
         srv.listen()
