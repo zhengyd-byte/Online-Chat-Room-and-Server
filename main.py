@@ -27,12 +27,16 @@ def start_server(host_address, host_port):
             connection, address = srv.accept()
             with connection:
                 print(f"client connected from {address[0]}")
-                # pack connection to namedtuple
+                # pack connection to a namedtuple
                 _conn = server.connection.init(connection)
 
                 while True:
                     rec_msg = server.connection.listen(_conn)
-
+                    # check and send response back to client
+                    try:
+                        pass
+                    except:
+                        break
                 print("client disconnected")
 
 if __name__ == '__main__':

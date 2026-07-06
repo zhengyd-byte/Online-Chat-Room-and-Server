@@ -4,7 +4,13 @@ This module provides functions to handling socket connection
 import socket
 from collections import namedtuple
 
+class ServerError(Exception):
+    """
 
+    """
+
+# Use namedtuple to pack multiple objects that are useful for
+# communicate over the socket connection
 Connection = namedtuple("Connection", ["socket", "send", "recv"])
 
 def init(sock: socket) -> Connection:
@@ -16,7 +22,7 @@ def init(sock: socket) -> Connection:
         f_send = sock.makefile("w")
         f_recv = sock.makefile("r")
     except:
-        raise
+        raise ServerError
     return Connection(
         socket = sock,
         send = f_send,
@@ -30,6 +36,12 @@ def disconnect(_conn: Connection):
     _conn.send.close()
     _conn.recv.close()
 
+def listen(_conn: Connection) -> str:
+    """
+    block until a new message has been received
+    """
+    return _read_command(_conn)
+
 def _write_msg(_conn: Connection, msg: str):
     """
     send a message to client,
@@ -40,7 +52,7 @@ def _write_msg(_conn: Connection, msg: str):
         _conn.send.write(cmd + '\n')
         _conn.send.flush()
     except:
-        raise
+        raise ServerError
 
 
 def _read_msg(_conn: Connection) -> str:
