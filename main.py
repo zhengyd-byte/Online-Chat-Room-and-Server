@@ -5,23 +5,32 @@ import socket
 import server
 
 
-if __name__ == '__main__':
+def main():
+    hostname = socket.gethostname()
+    IPAddr = socket.gethostbyname(hostname)
+    start_server(IPAddr, 2021)
+
+def start_server(host_address, host_port):
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as srv:
-        srv.bind((HOST, PORT))
+        srv.bind((host_address, host_port))
         srv.listen()
+        print(f"simple chat server listening on IP: {host_address} and "
+              f"port {host_port}")
 
         while True:
             connection, address = srv.accept()
             with connection:
-                print()
-                #pack connection to namedtuple
+                print(f"client connected from {address[0]}")
+                # pack connection to namedtuple
                 _conn = server.connection.init(connection)
 
                 while True:
                     rec_msg = server.connection.listen(_conn)
-                    
 
                 print("client disconnected")
+
+if __name__ == '__main__':
+    main()
 
 
 
