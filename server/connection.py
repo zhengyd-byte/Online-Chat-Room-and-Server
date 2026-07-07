@@ -38,7 +38,7 @@ def listen(_conn: Connection) -> str:
     """
     block until a new message has been received
     """
-    return _read_command(_conn)
+    return _read_msg(_conn)
 
 def _write_msg(_conn: Connection, msg: str):
     """
