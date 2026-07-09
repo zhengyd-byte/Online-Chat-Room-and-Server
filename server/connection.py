@@ -9,9 +9,9 @@ class DsuServerError(Exception):
 
 # Use namedtuple to pack multiple objects that are useful for
 # communicate over the socket connection
-Connection = namedtuple("Connection", ["socket", "send", "recv"])
+Connection = namedtuple("Connection", ["socket", "send", "recv", "db_conn"])
 
-def init(sock: socket) -> Connection:
+def init(sock: socket, db_conn) -> Connection:
     """
     init will then create file objects to handle input and output
     for a socket connection
@@ -24,7 +24,8 @@ def init(sock: socket) -> Connection:
     return Connection(
         socket = sock,
         send = f_send,
-        recv = f_recv
+        recv = f_recv,
+        db_conn = db_conn
     )
 
 def disconnect(_conn: Connection):

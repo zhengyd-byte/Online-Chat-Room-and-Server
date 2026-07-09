@@ -3,6 +3,7 @@ This module is the main body to start the server
 """
 import socket
 import threading
+from pathlib import Path
 import server
 
 
@@ -24,10 +25,13 @@ def message_exchange(rec_msg, _conn: Connection):
         server.disconnect(_conn)
     elif rec_msg.__name__ == "JoinTuple":
         #use sql command to search for username and password
-
+        statement = ""
+        server.execute_sql_statement(_conn.db_conn, statement)
         print("client disconnected")
         server.disconnect(_conn)
     elif rec_msg.__name__ == "DirectMessageTuple":
+        statement = ""
+        server.execute_sql_statement(_conn.db_conn, statement)
         print("client disconnected")
         server.disconnect(_conn)
 
@@ -56,6 +60,7 @@ def start_server(host_address, host_port):
     """
     body code of starting the server
     """
+    db_conn = server.db_connect(Path(".") / "server/chat_database.db")
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as srv:
         srv.bind((host_address, host_port))
         srv.listen(10)
@@ -64,7 +69,7 @@ def start_server(host_address, host_port):
         while True:
             connection, address = srv.accept()
             # pack connection to a namedtuple
-            _conn = server.init(connection)
+            _conn = server.init(connection, db_conn)
             _conn.socket.settimeout(120)
             threading.Thread(target = listen_client, args = (_conn, address)).start()
 
