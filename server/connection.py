@@ -47,7 +47,7 @@ def _write_msg(_conn: Connection, msg: str):
     send the message immediately
     """
     try:
-        _conn.send.write(cmd + '\n')
+        _conn.send.write(msg + '\n')
         _conn.send.flush()
     except:
         raise DsuServerError

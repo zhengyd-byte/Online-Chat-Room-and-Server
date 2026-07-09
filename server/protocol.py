@@ -5,6 +5,18 @@ data that is sent back to client
 
 import json
 from collections import namedtuple
+from enum import Enum
+
+
+class MsgType(Enum):
+    JOIN = {"join": ""}
+    DIRECTMESSAGE = {"token": "", "directmessage": ""}
+
+    def __init__(self, msg_type: dict):
+        self._type = msg_type
+
+    def keys(self):
+        return self._type.keys()
 
 
 JoinTuple = namedtuple("JoinTuple", ["username", "password", "token"])
