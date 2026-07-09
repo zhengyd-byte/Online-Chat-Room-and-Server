@@ -14,6 +14,23 @@ def main():
     IPAddr = socket.gethostbyname(hostname)
     start_server(IPAddr, 2021)
 
+def message_exchange(rec_msg, _conn: Connection):
+    """
+    process the extracted rec_msg and send corresponding response
+    back to client
+    """
+    if rec_msg is None:
+        print("client disconnected")
+        server.disconnect(_conn)
+    elif rec_msg.__name__ == "JoinTuple":
+        #use sql command to search for username and password
+
+        print("client disconnected")
+        server.disconnect(_conn)
+    elif rec_msg.__name__ == "DirectMessageTuple":
+        print("client disconnected")
+        server.disconnect(_conn)
+
 def listen_client(_conn: Connection, address) -> bool:
     """
     main loop body of server, listen client message and
@@ -27,13 +44,7 @@ def listen_client(_conn: Connection, address) -> bool:
         # check and send response back to client
         try:
             print(rec_msg)
-            rec_msg = server.extract_json(rec_msg)
-            if rec_msg.keys() == server.MsgType.JOIN.keys():
-                rec_msg = extract_join(rec_msg)
-            elif rec_msg.keys() == server.MsgType.DIRECTMESSAGE.keys():
-                rec_msg = extract_directmessage(rec_msg)
-            else:
-                rec_msg = None
+            rec_msg = server.extract_client_msg(rec_msg)
         #process response, need a function to process response
             message_exchange(rec_msg, _conn)
 
