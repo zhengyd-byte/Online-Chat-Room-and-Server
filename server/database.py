@@ -14,9 +14,9 @@ def _execute_statement(self, connection, statement):
     try:
         if isinstance(statement, str):
             cursor = connection.execute(statement)
-        # else:
-        #     cursor = connection.execute(statement[0], statement[1])
-        # self._search_result.extend(cursor.fetchall())
+        else:
+            cursor = connection.execute(statement[0], statement[1])
+        return cursor.fetchall()
     except sqlite3.Error as e:
         _display_error(e)
     finally:
