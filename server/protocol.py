@@ -5,7 +5,6 @@ data that is sent back to client
 
 import json
 from collections import namedtuple
-from enum import Enum
 
 
 class MsgType(Enum):
@@ -22,6 +21,13 @@ class MsgType(Enum):
 JoinTuple = namedtuple("JoinTuple", ["username", "password", "token"])
 DirectMessageTuple = namedtuple("DirectMessageTuple", ["token", "directmessage"])
 
+def extract_client_msg(rec_msg: str):
+    rec_msg = extract_json(rec_msg)
+    if rec_msg.keys() == MsgType.JOIN.keys():
+        return extract_join(rec_msg)
+    elif rec_msg.keys() == MsgType.DIRECTMESSAGE.keys():
+        return extract_directmessage(rec_msg)
+    return None
 
 def extract_json(json_msg: str):
     try:
