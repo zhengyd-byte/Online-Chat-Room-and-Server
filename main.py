@@ -15,18 +15,31 @@ def main():
     start_server(IPAddr, 2021)
 
 def listen_client(_conn: Connection, address) -> bool:
+    """
+    main loop body of server, listen client message and
+    extract it from json string to dictionary, then use
+    function message_exchange to handle the message and
+    send response
+    """
     print(f"client connected from {address[0]}")
     while True:
         rec_msg = server.connection.listen(_conn)
         # check and send response back to client
         try:
             print(rec_msg)
-            
-        except:
+            rec_msg = server.extract_json(rec_msg)
+            if rec_msg.keys() == server.MsgType.JOIN.keys():
+                rec_msg = extract_join(rec_msg)
+            elif rec_msg.keys() == server.MsgType.DIRECTMESSAGE.keys():
+                rec_msg = extract_directmessage(rec_msg)
+            else:
+                rec_msg = None
+        #process response, need a function to process response
+            message_exchange(rec_msg, _conn)
+
+        except KeyboardInterrupt:
+            print("Stopping server\n")
             break
-    print("client disconnected")
-    _conn.socket.close()
-    return False
 
 def start_server(host_address, host_port):
     """
@@ -34,16 +47,13 @@ def start_server(host_address, host_port):
     """
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as srv:
         srv.bind((host_address, host_port))
-        client_number = int(input(
-            "Please input the number of clients supported by this server: "))
-        srv.listen(client_number)
-        print(f"simple chat server listening on IP: {host_address} and "
-              f"port {host_port} with {client_number} clients available")
+        srv.listen(10)
+        print(f"simple chat server listening on IP: {host_address} and port {host_port}")
 
         while True:
             connection, address = srv.accept()
             # pack connection to a namedtuple
-            _conn = server.connection.init(connection)
+            _conn = server.init(connection)
             _conn.socket.settimeout(120)
             threading.Thread(target = listen_client, args = (_conn, address)).start()
 
