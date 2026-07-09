@@ -4,12 +4,12 @@ SQL statement for server to operate
 """
 
 
-def _connect(self, database_path: Path):
+def db_connect(self, database_path: Path):
     connection = sqlite3.connect(database_path, isolation_level = None)
     self._execute_statement(connection, "PRAGMA foreign_keys = ON;")
     return connection
 
-def _execute_statement(self, connection, statement):
+def execute_sql_statement(connection, statement):
     cursor = None
     try:
         if isinstance(statement, str):
