@@ -5,6 +5,7 @@ data that is sent back to client
 
 import json
 from collections import namedtuple
+from enum import Enum
 
 
 class MsgType(Enum):

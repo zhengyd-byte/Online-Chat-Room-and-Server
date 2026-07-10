@@ -6,9 +6,9 @@ import sqlite3
 import uuid
 import secrets
 
-def db_connect(self, database_path: Path):
-    connection = sqlite3.connect(database_path, isolation_level = None)
-    self._execute_statement(connection, "PRAGMA foreign_keys = ON;")
+def db_connect(database_path: Path):
+    connection = sqlite3.connect(database_path, isolation_level = None, check_same_thread=False)
+    execute_sql_statement(connection, "PRAGMA foreign_keys = ON;")
     return connection
 
 def execute_sql_statement(connection, statement):
@@ -34,14 +34,14 @@ def generate_new_token():
 
 def search_token(username = None, password = None):
     return (
-        (f"SELECT token FROM user_info"
+        (f"SELECT token FROM user_info "
          f"WHERE username = :username AND password = :password"),
-        {'username': f'%{username}%', 'password': f'%{password}%'}
+        {'username': f'{username}', 'password': f'{password}'}
     )
 
 def add_new_user(username = None, password = None, token = None):
     return (
-        (f"UPDATE user_info "
-         f"SET username = :username, password = :password, token = :token"),
-        {'username': f'%{username}%', 'password': f'%{password}%', 'token': f'%{token}%'}
+        (f"INSERT INTO user_info (username, password, token)"
+         f"VALUES (:username, :password, :token)"),
+        {'username': f'{username}', 'password': f'{password}', 'token': f'{token}'}
     )
