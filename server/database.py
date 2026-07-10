@@ -3,6 +3,8 @@ This module is used to handle database connection and generate
 SQL statement for server to operate
 """
 import sqlite3
+import uuid
+import secrets
 
 def db_connect(self, database_path: Path):
     connection = sqlite3.connect(database_path, isolation_level = None)
@@ -26,6 +28,9 @@ def execute_sql_statement(connection, statement):
 def _display_error(e):
     error_message = ' '.join(e.args)
     print(f'ERROR: {error_message}')
+
+def generate_new_token():
+    return f"{uuid.uuid4()}{secrets.token_urlsafe(16)}"
 
 def search_token(username = None, password = None):
     return (

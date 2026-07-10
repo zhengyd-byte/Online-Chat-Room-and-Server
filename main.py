@@ -25,8 +25,15 @@ def message_exchange(rec_msg, _conn: Connection):
         server.disconnect(_conn)
     elif rec_msg.__name__ == "JoinTuple":
         #use sql command to search for username and password
-        statement = ""
-        server.execute_sql_statement(_conn.db_conn, statement)
+        statement = server.search_token(rec_msg.username, rec_msg.password)
+        token = server.execute_sql_statement(_conn.db_conn, statement)
+        #if it's new user, generate a token
+        if token is None:
+            token = server.generate_new_token()
+            statement = server.add_new_user(rec_msg.username, rec_msg.password, token)
+            server.execute_sql_statement(_conn.db_conn, statement)
+        #send response back
+
         print("client disconnected")
         server.disconnect(_conn)
     elif rec_msg.__name__ == "DirectMessageTuple":
