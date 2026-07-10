@@ -55,3 +55,11 @@ def extract_builder(data_tuple: namedtuple):
 
 extract_join = extract_builder(JoinTuple)
 extract_directmessage = extract_builder(DirectMessageTuple)
+
+def response(data: dict) -> str:
+    json_msg = json.dumps(data)
+    return json_msg
+
+def join_response(token: str) -> str:
+    data = {"response": {"type": "ok", "message": "", "token": token}}
+    return response(data)

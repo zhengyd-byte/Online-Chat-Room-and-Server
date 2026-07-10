@@ -41,7 +41,7 @@ def listen(_conn: Connection) -> str:
     """
     return _read_msg(_conn)
 
-def _write_msg(_conn: Connection, msg: str):
+def write_msg(_conn: Connection, msg: str):
     """
     send a message to client,
     appending a newline sequence and flushing the socket to
