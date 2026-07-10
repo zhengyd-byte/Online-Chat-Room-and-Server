@@ -2,7 +2,7 @@
 This module is used to handle database connection and generate
 SQL statement for server to operate
 """
-
+import sqlite3
 
 def db_connect(self, database_path: Path):
     connection = sqlite3.connect(database_path, isolation_level = None)
@@ -26,3 +26,17 @@ def execute_sql_statement(connection, statement):
 def _display_error(e):
     error_message = ' '.join(e.args)
     print(f'ERROR: {error_message}')
+
+def search_user_info(username = None, password = None):
+    return (
+        (f"SELECT token FROM user_info"
+         f"WHERE username = :username AND password = :password"),
+        {'username': f'%{username}%', 'password': f'%{password}%'}
+    )
+
+def add_new_user(username = None, password = None, token = None):
+    return (
+        (f"UPDATE user_info "
+         f"SET username = :username, password = :password, token = :token"),
+        {'username': f'%{username}%', 'password': f'%{password}%', 'token': f'%{token}%'}
+    )
