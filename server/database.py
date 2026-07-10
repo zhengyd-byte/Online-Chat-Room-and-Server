@@ -27,7 +27,7 @@ def _display_error(e):
     error_message = ' '.join(e.args)
     print(f'ERROR: {error_message}')
 
-def search_user_info(username = None, password = None):
+def search_token(username = None, password = None):
     return (
         (f"SELECT token FROM user_info"
          f"WHERE username = :username AND password = :password"),
