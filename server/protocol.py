@@ -64,3 +64,7 @@ def response(data: dict) -> str:
 def join_response(token: str) -> str:
     data = {"response": {"type": "ok", "message": "", "token": token}}
     return response(data)
+
+def error_response(msg: str) -> str:
+    data = {"response": {"type": "error", "message": msg}}
+    return response(data)
