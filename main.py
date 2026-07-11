@@ -26,18 +26,29 @@ def message_exchange(rec_msg, _conn: Connection):
 
     elif type(rec_msg).__name__ == "JoinTuple":
         #use sql command to search for existing token
-        statement = server.search_token(rec_msg.username, rec_msg.password)
-        token = server.execute_sql_statement(_conn.db_conn, statement)[0][0]
-
-        #if it's new user, generate a new token
-        if token is None:
-            token = server.generate_new_token()
-            statement = server.add_new_user(rec_msg.username, rec_msg.password, token)
-            server.execute_sql_statement(_conn.db_conn, statement)
-
-        #send response back
-        msg = server.join_response(token)
-        server.write_msg(_conn, msg)
+        statement = server.search_user(rec_msg.username)
+        search_result = server.execute_sql_statement(_conn.db_conn, statement)
+        if search_result:
+            token, username, password = search_result[0][0], search_result[0][1], search_result[0][2]
+        else:
+            token, username, password = None, None, None
+        print(token, username, password)
+        if rec_msg.username == username and rec_msg.password != password:
+            #check password
+            msg = server.error_response("invalid username or password")
+            print(msg)
+            server.write_msg(_conn, msg)
+        else:
+            #if it's new user, generate a new token
+            if token is None:
+                token = server.generate_new_token()
+                statement = server.add_new_user(rec_msg.username, rec_msg.password, token)
+                print(statement)
+                server.execute_sql_statement(_conn.db_conn, statement)
+            #send response back
+            msg = server.join_response(token)
+            print(msg)
+            server.write_msg(_conn, msg)
 
     elif type(rec_msg).__name__ == "DirectMessageTuple":
         statement = ""
@@ -89,7 +100,3 @@ def start_server(host_address, host_port):
 
 if __name__ == '__main__':
     main()
-
-
-
-
