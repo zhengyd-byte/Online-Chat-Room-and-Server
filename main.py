@@ -55,48 +55,63 @@ def message_exchange(rec_msg, _conn: Connection):
         server.execute_sql_statement(_conn.db_conn, statement)
 
 
-def listen_client(_conn: Connection, address) -> bool:
+def listen_client(_conn: Connection, address, shutdown_event) -> bool:
     """
     main loop body of server, listen client message and
     extract it from json string to dictionary, then use
     function message_exchange to handle the message and
     send response
     """
-    print(f"client connected from {address[0]}")
-    while True:
-        rec_msg = server.connection.listen(_conn)
-        # check and send response back to client
-        if rec_msg == '':
-            pass
-        else:
-            rec_msg = server.extract_client_msg(rec_msg)
-            #process response, need a function to process response
-            message_exchange(rec_msg, _conn)
+    print(f"\nThread started for {threading.current_thread().name}")
+    print(f"client connected from {address[0]}\n")
+    try:
+        while not shutdown_event.is_set():
+            rec_msg = server.connection.listen(_conn)
+            # check and send response back to client
+            if rec_msg == '':
+                pass
+            else:
+                rec_msg = server.extract_client_msg(rec_msg)
+                #process response, need a function to process response
+                message_exchange(rec_msg, _conn)
+    finally:
+        server.disconnect(_conn)
+        print(f"Thread stopped for {threading.current_thread().name}")
 
 def start_server(host_address, host_port):
     """
     body code of starting the server
     """
     db_conn = server.db_connect(Path(".") / "server/chat_database.db")
+    shutdown_event = threading.Event()
+    client_threads = []
+
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as srv:
         srv.bind((host_address, host_port))
         srv.listen()
         print(f"simple chat server listening on IP: {host_address} and port {host_port}")
+        srv.settimeout(15)
+        try:
+            while not shutdown_event.is_set():
+                try:
+                    connection, address = srv.accept()
+                    # pack connection to a namedtuple
+                    _conn = server.init(connection, db_conn)
+                    _conn.socket.settimeout(15)
+                    t = threading.Thread(target = listen_client, args = (_conn, address, shutdown_event))
+                    client_threads.append(t)
+                    t.start()
+                except socket.timeout:
+                    continue
 
-        while True:
-            try:
-                connection, address = srv.accept()
-                # pack connection to a namedtuple
-                _conn = server.init(connection, db_conn)
-                _conn.socket.settimeout(120)
-                threading.Thread(target = listen_client, args = (_conn, address)).start()
-            except TimeoutError:
-                print("client disconnected")
-                server.disconnect(_conn)
-            except KeyboardInterrupt:
-                print("Stopping server\n")
-                server.disconnect(_conn)
-                break
+        except KeyboardInterrupt:
+            print("Stopping server\n")
+        finally:
+            shutdown_event.set()
+            srv.close()
+            for t in client_threads:
+                t.join(timeout=2.0)
+            print("Server shutdown complete")
 
 if __name__ == '__main__':
     main()
