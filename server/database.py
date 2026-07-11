@@ -32,11 +32,11 @@ def _display_error(e):
 def generate_new_token():
     return f"{uuid.uuid4()}{secrets.token_urlsafe(16)}"
 
-def search_token(username = None, password = None):
+def search_user(username = None):
     return (
-        (f"SELECT token FROM user_info "
-         f"WHERE username = :username AND password = :password"),
-        {'username': f'{username}', 'password': f'{password}'}
+        (f"SELECT token, username, password FROM user_info "
+         f"WHERE username = :username"),
+        {'username': f'{username}'}
     )
 
 def add_new_user(username = None, password = None, token = None):
