@@ -52,3 +52,17 @@ def add_message_space(token = None):
          f"VALUES (:token)"),
         {'token': f'{token}'}
     )
+
+def get_all_msg(token = None):
+    return (
+        (f"SELECT all_msg FROM message_space "
+         f"WHERE token = :token"),
+        {'token': f'{token}'}
+    )
+
+def get_new_msg(token = None):
+    return (
+        (f"SELECT new_msg FROM message_space "
+         f"WHERE token = :token"),
+        {'token': f'{token}'}
+    )
