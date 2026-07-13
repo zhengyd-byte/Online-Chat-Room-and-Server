@@ -26,8 +26,9 @@ def message_exchange(rec_msg, _conn: Connection):
 
     elif type(rec_msg).__name__ == "JoinTuple":
         #use sql command to search for existing token
-        search_result = server.execute_sql_statement(_conn.db_conn,
-                                                     server.search_user(rec_msg.username))
+        search_result = server.execute_sql_statement(
+            _conn.db_conn, server.search_user(username = rec_msg.username)
+        )
         if search_result:
             token, username, password = search_result[0][0], search_result[0][1], search_result[0][2]
         else:
@@ -42,10 +43,12 @@ def message_exchange(rec_msg, _conn: Connection):
             #if it's new user, generate a new token
             if token is None:
                 token = server.generate_new_token()
-                server.execute_sql_statement(_conn.db_conn,
-                                             server.add_new_user(rec_msg.username, rec_msg.password, token))
-                server.execute_sql_statement(_conn.db_conn,
-                                             server.add_message_space(token))
+                server.execute_sql_statement(
+                    _conn.db_conn, server.add_new_user(rec_msg.username, rec_msg.password, token)
+                )
+                server.execute_sql_statement(
+                    _conn.db_conn, server.add_message_space(token)
+                )
             #send response back
             response = server.join_response(token)
             print(response)
@@ -64,8 +67,9 @@ def message_exchange(rec_msg, _conn: Connection):
 
         elif rec_msg.directmessage == "new":
             #search for new message list
-            search_result = server.execute_sql_statement(_conn.db_conn,
-                                                         server.get_new_msg(rec_msg.token))
+            search_result = server.execute_sql_statement(
+                _conn.db_conn, server.get_new_msg(rec_msg.token)
+            )
             print(search_result)
             if search_result:
                 all_msg = server.extract_json(search_result[0][0])
@@ -77,8 +81,9 @@ def message_exchange(rec_msg, _conn: Connection):
             response = server.message_request_response(new_msg)
             print(response)
             server.write_msg(_conn, response)
-            server.execute_sql_statement(_conn.db_conn,
-                                         server.update_new_msg(rec_msg.token))
+            server.execute_sql_statement(
+                _conn.db_conn, server.reset_new_msg(rec_msg.token)
+            )
         else:
             new_msg = server.response(rec_msg.directmessage)
             #add new message to new_msg and all_msg column
