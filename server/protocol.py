@@ -68,3 +68,11 @@ def join_response(token: str) -> str:
 def error_response(msg: str) -> str:
     data = {"response": {"type": "error", "message": msg}}
     return response(data)
+
+def message_request_response(msg: list):
+    data = {"response": {"type": "ok", "messages": msg}}
+    return response(data)
+
+def message_sent_response():
+    data = {"response": {"type": "ok", "message": "Direct message sent"}}
+    return response(data)
