@@ -32,11 +32,11 @@ def _display_error(e):
 def generate_new_token():
     return f"{uuid.uuid4()}{secrets.token_urlsafe(16)}"
 
-def search_user(username = None):
+def search_user(username = None, token = None):
     return (
         (f"SELECT token, username, password FROM user_info "
-         f"WHERE username = :username"),
-        {'username': f'{username}'}
+         f"WHERE username = :username OR token = :token"),
+        {'username': f'{username}', 'token': f'{token}'}
     )
 
 def add_new_user(username = None, password = None, token = None):
@@ -48,21 +48,21 @@ def add_new_user(username = None, password = None, token = None):
 
 def add_message_space(token = None):
     return (
-        (f"INSERT INTO message_space (token)"
-         f"VALUES (:token)"),
+        (f"INSERT INTO message_space (token, new_msg)"
+         f"VALUES (:token, 0)"),
         {'token': f'{token}'}
     )
 
-def get_all_msg(token = None):
+def get_all_self_msg(token = None):
     return (
-        (f"SELECT all_msg FROM message_space "
+        (f"SELECT all_self_msg FROM message_space "
          f"WHERE token = :token"),
         {'token': f'{token}'}
     )
 
 def get_new_msg(token = None):
     return (
-        (f"SELECT new_msg FROM message_space "
+        (f"SELECT all_other_msg, new_msg FROM message_space "
          f"WHERE token = :token"),
         {'token': f'{token}'}
     )
