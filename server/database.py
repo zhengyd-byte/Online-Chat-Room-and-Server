@@ -45,3 +45,10 @@ def add_new_user(username = None, password = None, token = None):
          f"VALUES (:username, :password, :token)"),
         {'username': f'{username}', 'password': f'{password}', 'token': f'{token}'}
     )
+
+def add_message_space(token = None):
+    return (
+        (f"INSERT INTO message_space (token)"
+         f"VALUES (:token)"),
+        {'token': f'{token}'}
+    )
