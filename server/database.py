@@ -67,10 +67,34 @@ def get_new_msg(token = None):
         {'token': f'{token}'}
     )
 
-def update_new_msg(token = None, new_msg = None):
+def update_all_self_msg(token = None, all_self_msg = None):
     return (
         (f"UPDATE message_space "
-         f"SET new_msg = :new_msg"
+         f"SET all_self_msg = :all_msg "
          f"WHERE token = :token"),
-        {'token': f'{token}', 'new_msg': f'{new_msg}'}
+        {'token': f'{token}', 'all_msg': f'{all_self_msg}'}
+    )
+
+def update_all_other_msg(token = None, all_other_msg = None):
+    return (
+        (f"UPDATE message_space "
+         f"SET all_other_msg = :all_other_msg "
+         f"WHERE token = :token"),
+        {'token': f'{token}', 'all_other_msg': f'{all_other_msg}'}
+    )
+
+def reset_new_msg(token = None):
+    return (
+        (f"UPDATE message_space "
+         f"SET new_msg = 0 "
+         f"WHERE token = :token"),
+        {'token': f'{token}'}
+    )
+
+def add_new_msg(token = None):
+    return (
+        (f"UPDATE message_space "
+         f"SET new_msg = new_msg + 1 "
+         f"WHERE token = :token"),
+        {'token': f'{token}'}
     )
