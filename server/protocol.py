@@ -76,3 +76,7 @@ def message_request_response(msg: list):
 def message_sent_response():
     data = {"response": {"type": "ok", "message": "Direct message sent"}}
     return response(data)
+
+def organize_directmsg(msg: str, sender: str, timestamp: str):
+    data = {"message": msg, "from": sender, "timestamp": timestamp}
+    return data
