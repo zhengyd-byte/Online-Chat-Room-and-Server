@@ -67,8 +67,10 @@ def message_exchange(rec_msg, _conn: Connection):
 
         elif rec_msg.directmessage == "new":
             #search for new message list
-            search_result = server.execute_sql_statement(
-                _conn.db_conn, server.get_new_msg(rec_msg.token)
+            new_msg = get_handler(
+                _conn.db_conn,
+                server.get_new_msg(rec_msg.token),
+                server.search_new_msg_handler
             )
             print(search_result)
             if search_result:

@@ -89,7 +89,6 @@ def get_handler(db_conn, statement, search_result_handler):
         msg = search_result_handler(search_result)
     else:
         msg = []
-    msg.append(update_msg)
     return msg
 
 def search_all_msg_handler(search_result):
