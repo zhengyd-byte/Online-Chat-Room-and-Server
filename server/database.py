@@ -83,7 +83,7 @@ def update_all_other_msg(token = None, all_other_msg = None):
         {'token': f'{token}', 'all_other_msg': f'{all_other_msg}'}
     )
 
-def update_handler(db_conn, statement, update_msg, search_result_handler):
+def get_handler(db_conn, statement, search_result_handler):
     search_result = execute_sql_statement(db_conn, statement)
     if search_result:
         msg = search_result_handler(search_result)
@@ -91,6 +91,16 @@ def update_handler(db_conn, statement, update_msg, search_result_handler):
         msg = []
     msg.append(update_msg)
     return msg
+
+def search_all_msg_handler(search_result):
+    msg = server.extract_json(search_result[0][0])
+    return msg
+
+def search_new_msg_handler(search_result):
+    all_msg = server.extract_json(search_result[0][0])
+    num_new = search_result[0][1]
+    new_msg = all_msg[-num_new:]
+    return new_msg
 
 def reset_new_msg(token = None):
     return (
