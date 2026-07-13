@@ -66,3 +66,11 @@ def get_new_msg(token = None):
          f"WHERE token = :token"),
         {'token': f'{token}'}
     )
+
+def update_new_msg(token = None, new_msg = None):
+    return (
+        (f"UPDATE message_space "
+         f"SET new_msg = :new_msg"
+         f"WHERE token = :token"),
+        {'token': f'{token}', 'new_msg': f'{new_msg}'}
+    )

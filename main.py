@@ -52,8 +52,35 @@ def message_exchange(rec_msg, _conn: Connection):
             server.write_msg(_conn, response)
 
     elif type(rec_msg).__name__ == "DirectMessageTuple":
-        statement = ""
-        server.execute_sql_statement(_conn.db_conn, statement)
+        if rec_msg.directmessage == "all":
+            search_result = server.execute_sql_statement(_conn.db_conn,
+                                                         server.get_all_msg(rec_msg.token))
+            print(search_result)
+            all_msg = server.extract_json(search_result[0][0])
+
+            response = server.message_request_response(all_msg)
+            print(response)
+            server.write_msg(_conn, response)
+
+        elif rec_msg.directmessage == "new":
+            search_result = server.execute_sql_statement(_conn.db_conn,
+                                                         server.get_new_msg(rec_msg.token))
+            print(search_result)
+            new_msg = server.extract_json(search_result[0][0])
+
+            response = server.message_request_response(new_msg)
+            print(response)
+            server.write_msg(_conn, response)
+            server.execute_sql_statement(_conn.db_conn,
+                                         server.update_new_msg(rec_msg.token))
+        else:
+            new_msg = server.response(rec_msg.directmessage)
+            #add new message to new_msg and all_msg column
+
+            response = server.join_response(token)
+            server.write_msg(_conn, response)
+
+
 
 
 def listen_client(_conn: Connection, address, shutdown_event) -> bool:
@@ -74,10 +101,11 @@ def listen_client(_conn: Connection, address, shutdown_event) -> bool:
             else:
                 rec_msg = server.extract_client_msg(rec_msg)
                 #process response, need a function to process response
+                print(rec_msg)
                 message_exchange(rec_msg, _conn)
     finally:
         server.disconnect(_conn)
-        print(f"Thread stopped for {threading.current_thread().name}")
+        print(f"Thread stopped for {threading.current_thread().name}\n")
 
 def start_server(host_address, host_port):
     """
