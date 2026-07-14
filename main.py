@@ -3,9 +3,12 @@ This module is the main body to start the server
 """
 import socket
 import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import server
 
+db_lock = threading.Lock()
 
 def main():
     """
@@ -22,13 +25,15 @@ def message_exchange(rec_msg, _conn: Connection):
     """
     if rec_msg is None:
         print("client disconnected")
-        server.disconnect(_conn)
+        return
 
     elif type(rec_msg).__name__ == "JoinTuple":
-        #use sql command to search for existing token
-        search_result = server.execute_sql_statement(
-            _conn.db_conn, server.search_user(username = rec_msg.username)
-        )
+        #use db_lock to avoid concurrent search or update of database in multithread
+        with db_lock:
+            # use sql command to search for existing token
+            search_result = server.execute_sql_statement(
+                _conn.db_conn, server.search_user(username = rec_msg.username)
+            )
         if search_result:
             token, username, password = search_result[0][0], search_result[0][1], search_result[0][2]
         else:
@@ -42,12 +47,14 @@ def message_exchange(rec_msg, _conn: Connection):
             #if it's new user, generate a new token
             if token is None:
                 token = server.generate_new_token()
-                server.execute_sql_statement(
-                    _conn.db_conn, server.add_new_user(rec_msg.username, rec_msg.password, token)
-                )
-                server.execute_sql_statement(
-                    _conn.db_conn, server.add_message_space(token)
-                )
+                # use db_lock to avoid concurrent search or update of database in multithread
+                with db_lock:
+                    server.execute_sql_statement(
+                        _conn.db_conn, server.add_new_user(rec_msg.username, rec_msg.password, token)
+                    )
+                    server.execute_sql_statement(
+                        _conn.db_conn, server.add_message_space(token)
+                    )
             #send response back
             response = server.join_response(token)
             print("response:", response)
@@ -55,17 +62,18 @@ def message_exchange(rec_msg, _conn: Connection):
 
     elif type(rec_msg).__name__ == "DirectMessageTuple":
         if rec_msg.directmessage == "all":
-            all_self_msg = server.get_handler(
-                _conn.db_conn,
-                server.get_all_self_msg(rec_msg.token),
-                server.search_all_msg_handler
-            )
-
-            all_other_msg = server.get_handler(
-                _conn.db_conn,
-                server.get_new_msg(rec_msg.token),
-                server.search_old_msg_handler
-            )
+            # use db_lock to avoid concurrent search or update of database in multithread
+            with db_lock:
+                all_self_msg = server.get_handler(
+                    _conn.db_conn,
+                    server.get_all_self_msg(rec_msg.token),
+                    server.search_all_msg_handler
+                )
+                all_other_msg = server.get_handler(
+                    _conn.db_conn,
+                    server.get_new_msg(rec_msg.token),
+                    server.search_old_msg_handler
+                )
             # # protocol might be changed to list, since it return message as dict
             all_msg = server.organize_allmsg(all_self_msg, all_other_msg)
             response = server.message_request_response(all_msg)
@@ -73,38 +81,46 @@ def message_exchange(rec_msg, _conn: Connection):
             server.write_msg(_conn, response)
 
         elif rec_msg.directmessage == "new":
-            #search for new message list
-            new_msg = server.get_handler(
-                _conn.db_conn,
-                server.get_new_msg(rec_msg.token),
-                server.search_new_msg_handler
-            )
+            # use db_lock to avoid concurrent search or update of database in multithread
+            with db_lock:
+                # search for new message list
+                new_msg = server.get_handler(
+                    _conn.db_conn,
+                    server.get_new_msg(rec_msg.token),
+                    server.search_new_msg_handler
+                )
             #pack new message list by protocol and send it back
             response = server.message_request_response(new_msg)
             print("response:", response)
             server.write_msg(_conn, response)
-            server.execute_sql_statement(
-                _conn.db_conn, server.reset_new_msg(rec_msg.token)
-            )
+            # use db_lock to avoid concurrent search or update of database in multithread
+            with db_lock:
+                server.execute_sql_statement(
+                    _conn.db_conn, server.reset_new_msg(rec_msg.token)
+                )
         else:
             #store the new message send by user as user's all_self_msg
             token = rec_msg.token
-            #search for all message list
-            all_msg = server.get_handler(
-                _conn.db_conn,
-                server.get_all_self_msg(token),
-                server.search_all_msg_handler
-            )
+            # use db_lock to avoid concurrent search or update of database in multithread
+            with db_lock:
+                #search for all message list
+                all_msg = server.get_handler(
+                    _conn.db_conn,
+                    server.get_all_self_msg(token),
+                    server.search_all_msg_handler
+                )
             all_msg.append(rec_msg.directmessage)
             all_msg = server.response(all_msg)
-            server.execute_sql_statement(
-                _conn.db_conn, server.update_all_self_msg(token, all_msg)
-            )
+            # use db_lock to avoid concurrent search or update of database in multithread
+            with db_lock:
+                server.execute_sql_statement(
+                    _conn.db_conn, server.update_all_self_msg(token, all_msg)
+                )
 
-            # store the new message send by user as the receiver's all_other_msg
-            sender = server.execute_sql_statement(
-            _conn.db_conn, server.search_user(token = token)
-            )[0][1]
+                # store the new message send by user as the receiver's all_other_msg
+                sender = server.execute_sql_statement(
+                _conn.db_conn, server.search_user(token = token)
+                )[0][1]
             #use protocol to format message in given way
             other_msg = server.organize_directmsg(
                 rec_msg.directmessage["entry"],
@@ -112,26 +128,30 @@ def message_exchange(rec_msg, _conn: Connection):
                 rec_msg.directmessage["timestamp"]
             )
             recipient = rec_msg.directmessage['recipient']
-            token = server.execute_sql_statement(
-                _conn.db_conn, server.search_user(username = recipient)
-            )[0][0]
 
-            all_other_msg = server.get_handler(
-                _conn.db_conn,
-                server.get_new_msg(token = token),
-                server.search_all_msg_handler
-            )
-            all_other_msg.append(other_msg)
-            all_other_msg = server.response(all_other_msg)
+            # use db_lock to avoid concurrent search or update of database in multithread
+            with db_lock:
+                recipient_info = server.execute_sql_statement(
+                    _conn.db_conn, server.search_user(username = recipient)
+                )
+                if recipient_info:
+                    recipient_token = recipient_info[0][0]
+                    all_other_msg = server.get_handler(
+                        _conn.db_conn,
+                        server.get_new_msg(token = recipient_token),
+                        server.search_all_msg_handler
+                    )
+                    all_other_msg.append(other_msg)
+                    all_other_msg = server.response(all_other_msg)
 
-            # update all_other_msg back to the recipient's all_other_msg
-            server.execute_sql_statement(
-                _conn.db_conn,
-                server.update_all_other_msg(token, all_other_msg)
-            )
-            server.execute_sql_statement(
-                _conn.db_conn, server.add_new_msg(token)
-            )
+                    # update all_other_msg back to the recipient's all_other_msg
+                    server.execute_sql_statement(
+                        _conn.db_conn,
+                        server.update_all_other_msg(token, all_other_msg)
+                    )
+                    server.execute_sql_statement(
+                        _conn.db_conn, server.add_new_msg(token)
+                    )
 
             response = server.message_sent_response()
             print("response", response)
