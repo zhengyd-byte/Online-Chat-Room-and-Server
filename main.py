@@ -111,6 +111,10 @@ def message_exchange(rec_msg, _conn: Connection):
                 sender,
                 rec_msg.directmessage["timestamp"]
             )
+            recipient = rec_msg.directmessage['recipient']
+            token = server.execute_sql_statement(
+                _conn.db_conn, server.search_user(username = recipient)
+            )[0][0]
 
             all_other_msg = server.get_handler(
                 _conn.db_conn,
@@ -119,11 +123,6 @@ def message_exchange(rec_msg, _conn: Connection):
             )
             all_other_msg.append(other_msg)
             all_other_msg = server.response(all_other_msg)
-
-            recipient = rec_msg.directmessage['recipient']
-            token = server.execute_sql_statement(
-            _conn.db_conn, server.search_user(username = recipient)
-            )[0][0]
 
             # update all_other_msg back to the recipient's all_other_msg
             server.execute_sql_statement(
@@ -149,7 +148,7 @@ def listen_client(_conn: Connection, address, shutdown_event) -> bool:
     print(f"client connected from {address[0]}")
     try:
         while not shutdown_event.is_set():
-            rec_msg = server.connection.listen(_conn)
+            rec_msg = server.listen(_conn)
             # check and send response back to client
             if rec_msg == '':
                 pass
