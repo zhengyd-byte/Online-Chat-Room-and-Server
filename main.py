@@ -33,11 +33,10 @@ def message_exchange(rec_msg, _conn: Connection):
             token, username, password = search_result[0][0], search_result[0][1], search_result[0][2]
         else:
             token, username, password = None, None, None
-        print(token, username, password)
         if rec_msg.username == username and rec_msg.password != password:
             #check password
             response = server.error_response("invalid username or password")
-            print(response)
+            print("response:", response)
             server.write_msg(_conn, response)
         else:
             #if it's new user, generate a new token
@@ -51,7 +50,7 @@ def message_exchange(rec_msg, _conn: Connection):
                 )
             #send response back
             response = server.join_response(token)
-            print(response)
+            print("response:", response)
             server.write_msg(_conn, response)
 
     elif type(rec_msg).__name__ == "DirectMessageTuple":
@@ -70,7 +69,7 @@ def message_exchange(rec_msg, _conn: Connection):
             # # protocol might be changed to list, since it return message as dict
             all_msg = server.organize_allmsg(all_self_msg, all_other_msg)
             response = server.message_request_response(all_msg)
-            print(response)
+            print("response:", response)
             server.write_msg(_conn, response)
 
         elif rec_msg.directmessage == "new":
@@ -82,7 +81,7 @@ def message_exchange(rec_msg, _conn: Connection):
             )
             #pack new message list by protocol and send it back
             response = server.message_request_response(new_msg)
-            print(response)
+            print("response:", response)
             server.write_msg(_conn, response)
             server.execute_sql_statement(
                 _conn.db_conn, server.reset_new_msg(rec_msg.token)
@@ -136,7 +135,7 @@ def message_exchange(rec_msg, _conn: Connection):
             )
 
             response = server.message_sent_response()
-            print(response)
+            print("response", response)
             server.write_msg(_conn, response)
 
 def listen_client(_conn: Connection, address, shutdown_event) -> bool:
@@ -147,7 +146,7 @@ def listen_client(_conn: Connection, address, shutdown_event) -> bool:
     send response
     """
     print(f"\nThread started for {threading.current_thread().name}")
-    print(f"client connected from {address[0]}\n")
+    print(f"client connected from {address[0]}")
     try:
         while not shutdown_event.is_set():
             rec_msg = server.connection.listen(_conn)
@@ -157,7 +156,7 @@ def listen_client(_conn: Connection, address, shutdown_event) -> bool:
             else:
                 rec_msg = server.extract_client_msg(rec_msg)
                 #process response, need a function to process response
-                print(rec_msg)
+                print("received message:", rec_msg)
                 message_exchange(rec_msg, _conn)
     finally:
         server.disconnect(_conn)
