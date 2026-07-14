@@ -167,34 +167,32 @@ def start_server(host_address, host_port):
     """
     db_conn = server.db_connect(Path(".") / "server/chat_database.db")
     shutdown_event = threading.Event()
-    client_threads = []
 
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as srv:
+        srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         srv.bind((host_address, host_port))
         srv.listen()
         print(f"simple chat server listening on IP: {host_address} and port {host_port}")
         srv.settimeout(15)
-        try:
-            while not shutdown_event.is_set():
-                try:
-                    connection, address = srv.accept()
-                    # pack connection to a namedtuple
-                    _conn = server.init(connection, db_conn)
-                    _conn.socket.settimeout(15)
-                    t = threading.Thread(target = listen_client, args = (_conn, address, shutdown_event))
-                    client_threads.append(t)
-                    t.start()
-                except socket.timeout:
-                    continue
-
-        except KeyboardInterrupt:
-            print("Stopping server\n")
-        finally:
-            shutdown_event.set()
-            srv.close()
-            for t in client_threads:
-                t.join(timeout=2.0)
-            print("Server shutdown complete")
+        with ThreadPoolExecutor(max_workers = 15) as executor:
+            try:
+                while not shutdown_event.is_set():
+                    try:
+                        connection, address = srv.accept()
+                        # pack connection to a namedtuple
+                        _conn = server.init(connection, db_conn)
+                        _conn.socket.settimeout(15)
+                        executor.submit(listen_client, _conn, address, shutdown_event)
+                    except socket.timeout:
+                        continue
+                    except Exception as exc:
+                        print(f"Main loop exception: {exc}")
+                        time.sleep(0.1)
+            except KeyboardInterrupt:
+                print("Stopping server\n")
+            finally:
+                shutdown_event.set()
+        print("Server shutdown complete")
 
 if __name__ == '__main__':
     main()
