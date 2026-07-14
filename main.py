@@ -102,11 +102,9 @@ def message_exchange(rec_msg, _conn: Connection):
             )
 
             # store the new message send by user as the receiver's all_other_msg
-            sender = server.get_handler(
-                _conn.db_conn,
-                server.search_user(token = token),
-                server.search_all_msg_handler
-            )
+            sender = server.execute_sql_statement(
+            _conn.db_conn, server.search_user(token = token)
+            )[0][1]
             #use protocol to format message in given way
             other_msg = server.organize_directmsg(
                 rec_msg.directmessage["entry"],
@@ -122,13 +120,20 @@ def message_exchange(rec_msg, _conn: Connection):
             all_other_msg.append(other_msg)
 
             recipient = rec_msg.directmessage['recipient']
-            token = server.get_handler(
+            token = server.execute_sql_statement(
+            _conn.db_conn, server.search_user(username = recipient)
+            )[0][0]
+
+            # update all_other_msg back to the recipient's all_other_msg
+            server.execute_sql_statement(
                 _conn.db_conn,
-                server.search_user(recipient),
-                search_all_msg_handler
+                server.update_all_other_msg(token, all_other_msg)
+            )
+            server.execute_sql_statement(
+                _conn.db_conn, server.add_new_msg(token)
             )
 
-            response = server.join_response(token)
+            response = server.message_sent_response()
             server.write_msg(_conn, response)
 
 
