@@ -62,14 +62,14 @@ def message_exchange(rec_msg, _conn: Connection):
                 server.search_all_msg_handler
             )
 
-            all_other_msg = database.get_handler(
+            all_other_msg = server.get_handler(
                 _conn.db_conn,
                 server.get_new_msg(rec_msg.token),
                 server.search_old_msg_handler
             )
             # # protocol might be changed to list, since it return message as dict
-            all_msg = protocol.organize_allmsg(all_self_msg, all_other_msg)
-            response = protocol.message_request_response(all_msg)
+            all_msg = server.organize_allmsg(all_self_msg, all_other_msg)
+            response = server.message_request_response(all_msg)
             print(response)
             server.write_msg(_conn, response)
 
@@ -116,7 +116,7 @@ def message_exchange(rec_msg, _conn: Connection):
             all_other_msg = server.get_handler(
                 _conn.db_conn,
                 server.get_new_msg(token = token),
-                search_all_msg_handler
+                server.search_all_msg_handler
             )
             all_other_msg.append(other_msg)
             all_other_msg = server.response(all_other_msg)
@@ -136,10 +136,8 @@ def message_exchange(rec_msg, _conn: Connection):
             )
 
             response = server.message_sent_response()
+            print(response)
             server.write_msg(_conn, response)
-
-
-
 
 def listen_client(_conn: Connection, address, shutdown_event) -> bool:
     """
