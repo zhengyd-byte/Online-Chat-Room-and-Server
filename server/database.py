@@ -5,6 +5,7 @@ SQL statement for server to operate
 import sqlite3
 import uuid
 import secrets
+from protocol import extract_json
 
 def db_connect(database_path: Path):
     connection = sqlite3.connect(database_path, isolation_level = None, check_same_thread=False)
@@ -92,11 +93,13 @@ def get_handler(db_conn, statement, search_result_handler):
     return msg
 
 def search_all_msg_handler(search_result):
-    msg = server.extract_json(search_result[0][0])
-    return msg
+    msg = search_result[0][0]
+    if msg:
+        return extract_json(msg)
+    return []
 
 def search_new_msg_handler(search_result):
-    all_msg = server.extract_json(search_result[0][0])
+    all_msg = extract_json(search_result[0][0])
     num_new = search_result[0][1]
     new_msg = all_msg[-num_new:]
     return new_msg
