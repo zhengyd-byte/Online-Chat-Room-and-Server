@@ -5,7 +5,7 @@ SQL statement for server to operate
 import sqlite3
 import uuid
 import secrets
-from protocol import extract_json
+from server.protocol import extract_json
 
 def db_connect(database_path: Path):
     connection = sqlite3.connect(database_path, isolation_level = None, check_same_thread=False)

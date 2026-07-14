@@ -67,18 +67,11 @@ def message_exchange(rec_msg, _conn: Connection):
 
         elif rec_msg.directmessage == "new":
             #search for new message list
-            new_msg = get_handler(
+            new_msg = server.get_handler(
                 _conn.db_conn,
                 server.get_new_msg(rec_msg.token),
                 server.search_new_msg_handler
             )
-            print(search_result)
-            if search_result:
-                all_msg = server.extract_json(search_result[0][0])
-                num_new = search_result[0][1]
-                new_msg = all_msg[-num_new:]
-            else:
-                new_msg = []
             #pack new message list by protocol and send it back
             response = server.message_request_response(new_msg)
             print(response)
@@ -118,6 +111,7 @@ def message_exchange(rec_msg, _conn: Connection):
                 search_all_msg_handler
             )
             all_other_msg.append(other_msg)
+            all_other_msg = server.response(all_other_msg)
 
             recipient = rec_msg.directmessage['recipient']
             token = server.execute_sql_statement(
