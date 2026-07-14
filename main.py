@@ -87,8 +87,46 @@ def message_exchange(rec_msg, _conn: Connection):
                 _conn.db_conn, server.reset_new_msg(rec_msg.token)
             )
         else:
-            new_msg = server.response(rec_msg.directmessage)
-            #add new message to new_msg and all_msg column
+            #store the new message send by user as user's all_self_msg
+            token = rec_msg.token
+            #search for all message list
+            all_msg = server.get_handler(
+                _conn.db_conn,
+                server.get_all_self_msg(token),
+                server.search_all_msg_handler
+            )
+            all_msg.append(rec_msg.directmessage)
+            all_msg = server.response(all_msg)
+            server.execute_sql_statement(
+                _conn.db_conn, server.update_all_self_msg(token, all_msg)
+            )
+
+            # store the new message send by user as the receiver's all_other_msg
+            sender = server.get_handler(
+                _conn.db_conn,
+                server.search_user(token = token),
+                server.search_all_msg_handler
+            )
+            #use protocol to format message in given way
+            other_msg = server.organize_directmsg(
+                rec_msg.directmessage["entry"],
+                sender,
+                rec_msg.directmessage["timestamp"]
+            )
+
+            all_other_msg = server.get_handler(
+                _conn.db_conn,
+                server.get_new_msg(token = token),
+                search_all_msg_handler
+            )
+            all_other_msg.append(other_msg)
+
+            recipient = rec_msg.directmessage['recipient']
+            token = server.get_handler(
+                _conn.db_conn,
+                server.search_user(recipient),
+                search_all_msg_handler
+            )
 
             response = server.join_response(token)
             server.write_msg(_conn, response)
