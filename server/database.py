@@ -85,30 +85,30 @@ def update_all_other_msg(token = None, all_other_msg = None):
     )
 
 def get_handler(db_conn, statement, search_result_handler):
-    search_result = execute_sql_statement(db_conn, statement)
-    if search_result:
+    search_result = execute_sql_statement(db_conn, statement)[0]
+    if search_result[0]:
         msg = search_result_handler(search_result)
     else:
         msg = []
     return msg
 
 def search_all_msg_handler(search_result):
-    msg = search_result[0][0]
+    msg = search_result[0]
     if msg:
         return extract_json(msg)
     return []
 
 def search_new_msg_handler(search_result):
-    all_msg = extract_json(search_result[0][0])
-    num_new = search_result[0][1]
+    all_msg = extract_json(search_result[0])
+    num_new = search_result[1]
     new_msg = all_msg[-num_new:]
     return new_msg
 
 def search_old_msg_handler(search_result):
-    all_msg = extract_json(search_result[0][0])
-    num_new = search_result[0][1]
-    new_msg = all_msg[:-num_new]
-    return new_msg
+    all_msg = extract_json(search_result[0])
+    num_new = search_result[1]
+    old_msg = all_msg[:-num_new]
+    return old_msg
 
 def reset_new_msg(token = None):
     return (
