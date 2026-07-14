@@ -34,6 +34,7 @@ def disconnect(_conn: Connection):
     """
     _conn.send.close()
     _conn.recv.close()
+    _conn.socket.close()
 
 def listen(_conn: Connection) -> str:
     """
