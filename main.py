@@ -137,7 +137,7 @@ def message_exchange(rec_msg, _conn: Connection):
             print("response", response)
             server.write_msg(_conn, response)
 
-def listen_client(_conn: Connection, address, shutdown_event) -> bool:
+def listen_client(_conn: Connection, address, shutdown_event):
     """
     main loop body of server, listen client message and
     extract it from json string to dictionary, then use
@@ -148,15 +148,21 @@ def listen_client(_conn: Connection, address, shutdown_event) -> bool:
     print(f"client connected from {address[0]}")
     try:
         while not shutdown_event.is_set():
-            rec_msg = server.listen(_conn)
-            # check and send response back to client
-            if rec_msg == '':
-                pass
-            else:
+            try:
+                rec_msg = server.listen(_conn)
+                if rec_msg == '':
+                    print(f"Client {address[0]} disconnected peacefully")
+                    break
                 rec_msg = server.extract_client_msg(rec_msg)
-                #process response, need a function to process response
-                print("received message:", rec_msg)
+                print(f"Received message from {address[0]}: {rec_msg}")
                 message_exchange(rec_msg, _conn)
+            except socket.timeout:
+                continue
+            except (ConnectionResetError, ConnectionAbortedError):
+                print(f"Client {address[0]} connection lost abruptly.")
+                break
+    except Exception as exc:
+        print("Exception: ", exc)
     finally:
         server.disconnect(_conn)
         print(f"Thread stopped for {threading.current_thread().name}\n")
