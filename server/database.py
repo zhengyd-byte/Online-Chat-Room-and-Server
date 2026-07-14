@@ -101,13 +101,19 @@ def search_all_msg_handler(search_result):
 def search_new_msg_handler(search_result):
     all_msg = extract_json(search_result[0])
     num_new = search_result[1]
-    new_msg = all_msg[-num_new:]
+    if num_new:
+        new_msg = all_msg[-num_new:]
+    else:
+        new_msg = []
     return new_msg
 
 def search_old_msg_handler(search_result):
     all_msg = extract_json(search_result[0])
     num_new = search_result[1]
-    old_msg = all_msg[:-num_new]
+    if num_new:
+        old_msg = all_msg[:-num_new]
+    else:
+        old_msg = []
     return old_msg
 
 def reset_new_msg(token = None):
