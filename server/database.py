@@ -37,35 +37,35 @@ def search_user(username = None, token = None):
     return (
         (f"SELECT token, username, password FROM user_info "
          f"WHERE username = :username OR token = :token"),
-        {'username': f'{username}', 'token': f'{token}'}
+        {'username': username, 'token': token}
     )
 
 def add_new_user(username = None, password = None, token = None):
     return (
         (f"INSERT INTO user_info (username, password, token)"
          f"VALUES (:username, :password, :token)"),
-        {'username': f'{username}', 'password': f'{password}', 'token': f'{token}'}
+        {'username': username, 'password': password, 'token': token}
     )
 
 def add_message_space(token = None):
     return (
         (f"INSERT INTO message_space (token, new_msg)"
          f"VALUES (:token, 0)"),
-        {'token': f'{token}'}
+        {'token': token}
     )
 
 def get_all_self_msg(token = None):
     return (
         (f"SELECT all_self_msg FROM message_space "
          f"WHERE token = :token"),
-        {'token': f'{token}'}
+        {'token': token}
     )
 
 def get_new_msg(token = None):
     return (
         (f"SELECT all_other_msg, new_msg FROM message_space "
          f"WHERE token = :token"),
-        {'token': f'{token}'}
+        {'token': token}
     )
 
 def update_all_self_msg(token = None, all_self_msg = None):
@@ -73,7 +73,7 @@ def update_all_self_msg(token = None, all_self_msg = None):
         (f"UPDATE message_space "
          f"SET all_self_msg = :all_msg "
          f"WHERE token = :token"),
-        {'token': f'{token}', 'all_msg': f'{all_self_msg}'}
+        {'token': token, 'all_msg': all_self_msg}
     )
 
 def update_all_other_msg(token = None, all_other_msg = None):
@@ -81,7 +81,7 @@ def update_all_other_msg(token = None, all_other_msg = None):
         (f"UPDATE message_space "
          f"SET all_other_msg = :all_other_msg "
          f"WHERE token = :token"),
-        {'token': f'{token}', 'all_other_msg': f'{all_other_msg}'}
+        {'token': token, 'all_other_msg': all_other_msg}
     )
 
 def get_handler(db_conn, statement, search_result_handler):
@@ -121,7 +121,7 @@ def reset_new_msg(token = None):
         (f"UPDATE message_space "
          f"SET new_msg = 0 "
          f"WHERE token = :token"),
-        {'token': f'{token}'}
+        {'token': token}
     )
 
 def add_new_msg(token = None):
@@ -129,5 +129,5 @@ def add_new_msg(token = None):
         (f"UPDATE message_space "
          f"SET new_msg = new_msg + 1 "
          f"WHERE token = :token"),
-        {'token': f'{token}'}
+        {'token': token}
     )
