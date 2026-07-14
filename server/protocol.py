@@ -80,3 +80,7 @@ def message_sent_response():
 def organize_directmsg(msg: str, sender: str, timestamp: str):
     data = {"message": msg, "from": sender, "timestamp": timestamp}
     return data
+
+def organize_allmsg(all_self_msg: list, all_other_msg: list):
+    data = {"self_msg": all_self_msg, "other_msg": all_other_msg}
+    return data
