@@ -56,12 +56,20 @@ def message_exchange(rec_msg, _conn: Connection):
 
     elif type(rec_msg).__name__ == "DirectMessageTuple":
         if rec_msg.directmessage == "all":
-            search_result = server.execute_sql_statement(_conn.db_conn,
-                                                         server.get_all_msg(rec_msg.token))
-            print(search_result)
-            all_msg = server.extract_json(search_result[0][0])
+            all_self_msg = server.get_handler(
+                _conn.db_conn,
+                server.get_all_self_msg(rec_msg.token),
+                server.search_all_msg_handler
+            )
 
-            response = server.message_request_response(all_msg)
+            all_other_msg = database.get_handler(
+                _conn.db_conn,
+                server.get_new_msg(rec_msg.token),
+                server.search_old_msg_handler
+            )
+            # # protocol might be changed to list, since it return message as dict
+            all_msg = protocol.organize_allmsg(all_self_msg, all_other_msg)
+            response = protocol.message_request_response(all_msg)
             print(response)
             server.write_msg(_conn, response)
 
