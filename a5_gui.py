@@ -101,13 +101,13 @@ class Body(tk.Frame):
         """
         insert message of user in message Frame
         """
-        self.entry_editor.insert(1.0, message + '\n', 'entry-right')
+        self.entry_editor.insert(tk.END, message + '\n', 'entry-right')
 
     def insert_contact_message(self, message: str):
         """
         insert message of contact in message Frame
         """
-        self.entry_editor.insert(1.0, message + '\n', 'entry-left')
+        self.entry_editor.insert(tk.END, message + '\n', 'entry-left')
 
     def get_text_entry(self) -> str:
         """
