@@ -543,22 +543,30 @@ class MainApp(tk.Frame):
         reset username, password, and server
         save current profile to DSU profile by given path
         """
-        if (self.username is None and self.password
-                is None and self.server is None):
-            pass
-        else:
-            if messagebox.showwarning(title="Close Profile",
-                                      message="Really Close?"):
-                if not isinstance(self.profile, Profile):
-                    self.create_profile()
-                self.profile.save_profile(self.filepath)
-                self.body.set_message_entry("")
-                self.body.set_text_entry("")
-                self.body.clear_contact_tree()
-                self.username, self.password, self.server = None, None, None
-                self.direct_messenger = None
-                self.footer.change_display_text("Please Open or "
-                                                "Configure User Profile")
+        try:
+            if (self.username is None and self.password
+                    is None and self.server is None):
+                pass
+            else:
+                if messagebox.showwarning(title="Close Profile",
+                                          message="Really Close?"):
+                    if not isinstance(self.profile, Profile):
+                        if self._profile_creator(title = "Configure Profile"):
+                            pass
+                        else:
+                            messagebox.showwarning(title = "Invalid File Type",
+                                                   message = "extension must be .dsu")
+                            raise DsuFileError
+                    self.profile.save_profile(self.filepath)
+                    self.body.set_message_entry("")
+                    self.body.set_text_entry("")
+                    self.body.clear_contact_tree()
+                    self.username, self.password, self.server = None, None, None
+                    self.direct_messenger = None
+                    self.footer.change_display_text("Please Open or "
+                                                    "Configure User Profile")
+        except DsuFileError:
+            print("File closing process failed")
 
     def _draw(self):
         # Build a menu and add it to the root frame.
