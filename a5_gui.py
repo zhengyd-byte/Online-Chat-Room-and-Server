@@ -392,9 +392,8 @@ class MainApp(tk.Frame):
         try:
             ud = NewContactDialog(self.root, "Configure Account",
                                   self.username, self.password, self.server)
-            self.username = ud.user
-            self.password = ud.pwd
-            self.server = ud.server
+            self.server, self.username, self.password = ud.server, ud.user, ud.pwd
+
             if (self.username is None or self.password
                     is None or self.server is None):
                 pass
@@ -403,24 +402,11 @@ class MainApp(tk.Frame):
                                                         username=self.username,
                                                         password=self.password)
                 if self.filepath is None:
-                    self.filepath = filedialog.asksaveasfilename()
-                    if Path(self.filepath).suffix == ".dsu":
-                        Path(self.filepath).touch()
-                        self.profile = Profile(dsuserver=self.server,
-                                               username=self.username,
-                                               password=self.password)
-                        self.profile.save_profile(self.filepath)
-                    elif Path(self.filepath).suffix == "":
-                        self.filepath += ".dsu"
-                        Path(self.filepath).touch()
-                        self.profile = Profile(dsuserver = self.server,
-                                               username = self.username,
-                                               password = self.password)
-                        self.profile.save_profile(self.filepath)
+                    if self._profile_creator("Configure Account"):
+                        pass
                     else:
                         raise FileExistsError
-                else:
-                    self.profile.save_profile(self.filepath)
+                self.profile.save_profile(self.filepath)
                 self.footer.display_message("Ready.", "green")
                 self.footer.change_display_text("Ready.")
         except KeyError:
@@ -493,7 +479,7 @@ class MainApp(tk.Frame):
         Create a DSU profile with NewContactDialog class
         """
         if self._profile_creator(title = "Configure Profile"):
-            pass
+            self.profile.save_profile(self.filepath)
         else:
             messagebox.showwarning(title="Invalid File Type",
                                    message="extension must be .dsu")
@@ -513,7 +499,6 @@ class MainApp(tk.Frame):
             self.profile = Profile(dsuserver = self.server,
                                    username = self.username,
                                    password = self.password)
-            self.profile.save_profile(self.filepath)
             return True
         return False
 
