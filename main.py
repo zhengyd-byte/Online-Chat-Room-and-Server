@@ -147,10 +147,10 @@ def message_exchange(rec_msg, _conn: Connection):
                     # update all_other_msg back to the recipient's all_other_msg
                     server.execute_sql_statement(
                         _conn.db_conn,
-                        server.update_all_other_msg(token, all_other_msg)
+                        server.update_all_other_msg(recipient_token, all_other_msg)
                     )
                     server.execute_sql_statement(
-                        _conn.db_conn, server.add_new_msg(token)
+                        _conn.db_conn, server.add_new_msg(recipient_token)
                     )
 
             response = server.message_sent_response()
