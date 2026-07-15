@@ -104,9 +104,10 @@ class DirectMessenger:
     def retrieve_all(self) -> list:
         """
         This method send a request to retrieve all message send by
-        others and return a list of DirectMessage objects
+        others and return 2 list of DirectMessage objects
         """
-        directmessage_list = []
+        self_directmsg_list = []
+        other_directmsg_list = []
         _conn = self.connect_server()
         if _conn is None:
             return None
@@ -119,12 +120,17 @@ class DirectMessenger:
         print("all message retrieved")
         Client.disconnect(_conn)
 
-        for message in resp.message:
+        for message in resp.message["self_msg"]:
             directmessage = DirectMessage(recipient=message["from"],
                                           message=message["message"],
                                           timestamp=message["timestamp"])
-            directmessage_list.append(directmessage)
-        return directmessage_list
+            self_directmsg_list.append(directmessage)
+        for message in resp.message["other_msg"]:
+            directmessage = DirectMessage(recipient = message["from"],
+                                          message = message["message"],
+                                          timestamp = message["timestamp"])
+            other_directmsg_list.append(directmessage)
+        return self_directmsg_list, other_directmsg_list
 
     def connect_server(self):
         """
