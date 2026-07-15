@@ -406,6 +406,14 @@ class MainApp(tk.Frame):
                         pass
                     else:
                         raise DsuFileError
+                # call retrieve_all() if local data is lost
+                if (self.profile.s_message is {}
+                        and self.profile.s_message is {}
+                        and self.profile.friend is []):
+                    self_dmsg_list, other_dmsg_list = self.direct_messenger.retrieve_all()
+                    self.profile.save_s_message_list(self_dmsg_list)
+                    self.profile.save_r_message(other_dmsg_list)
+
                 self.profile.save_profile(self.filepath)
                 self.footer.display_message("Ready.", "green")
                 self.footer.change_display_text("Ready.")
@@ -479,7 +487,17 @@ class MainApp(tk.Frame):
         Create a DSU profile with NewContactDialog class
         """
         if self._profile_creator(title = "Configure Profile"):
+            # call retrieve_all() if local data is lost
+            if (self.profile.s_message is {}
+                    and self.profile.s_message is {}
+                    and self.profile.friend is []):
+                self_dmsg_list, other_dmsg_list = self.direct_messenger.retrieve_all()
+                self.profile.save_s_message_list(self_dmsg_list)
+                self.profile.save_r_message(other_dmsg_list)
+
             self.profile.save_profile(self.filepath)
+            self.footer.display_message("Ready.", "green")
+            self.footer.change_display_text("Ready.")
         else:
             messagebox.showwarning(title="Invalid File Type",
                                    message="extension must be .dsu")
