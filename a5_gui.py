@@ -57,9 +57,13 @@ class Body(tk.Frame):
         """
         self.posts_tree.tag_configure('black_text', foreground='black')
         self.posts_tree.tag_configure('red_text', foreground='red')
-        tree_id = self._contacts.index(contact)
-        self.posts_tree.delete(tree_id)
-        self.posts_tree.insert('', tree_id, tree_id, text=contact, tags=color)
+        try:
+            index = self._contacts.index(contact)
+            tree_id = str(index)
+            if self.posts_tree.exists(tree_id):
+                self.posts_tree.item(tree_id, tags = (color,))
+        except ValueError:
+            print("Contact not found")
 
     def check_contact(self, contact: str):
         """
