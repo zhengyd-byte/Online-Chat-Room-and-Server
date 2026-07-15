@@ -405,7 +405,7 @@ class MainApp(tk.Frame):
                     if self._profile_creator("Configure Account"):
                         pass
                     else:
-                        raise FileExistsError
+                        raise DsuFileError
                 self.profile.save_profile(self.filepath)
                 self.footer.display_message("Ready.", "green")
                 self.footer.change_display_text("Ready.")
@@ -434,7 +434,7 @@ class MainApp(tk.Frame):
             self.password = None
             self.server = None
 
-        except FileExistsError:
+        except DsuFileError:
             messagebox.showwarning(title = "Invalid File Type",
                                    message = "extension must be .dsu")
             self.username, self.password, self.server = None, None, None
