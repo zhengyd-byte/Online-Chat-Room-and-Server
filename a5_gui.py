@@ -12,8 +12,8 @@ from LastFM import LastFM
 from OpenWeather import OpenWeather
 
 
-OW_API = "2571bd229aca5f24a1f48caab22c7bec"
-LFM_API = "f1514e9ac0350e594d7c1acc59adb772"
+# OW_API = "2571bd229aca5f24a1f48caab22c7bec"
+# LFM_API = "f1514e9ac0350e594d7c1acc59adb772"
 
 
 class Body(tk.Frame):
@@ -295,16 +295,16 @@ class MainApp(tk.Frame):
             self.footer.display_message("Please select a contact", "red")
         elif isinstance(self.direct_messenger, DirectMessenger):
             message = self.body.get_text_entry()
-            if "@lastfm" in message:
-                last_fm = LastFM()
-                last_fm.set_apikey(LFM_API)
-                last_fm.load_data()
-                message = last_fm.transclude(message)
-            elif "@" in message:
-                open_weather = OpenWeather()
-                open_weather.set_apikey(OW_API)
-                open_weather.load_data()
-                message = open_weather.transclude(message)
+            # if "@lastfm" in message:
+            #     last_fm = LastFM()
+            #     last_fm.set_apikey(LFM_API)
+            #     last_fm.load_data()
+            #     message = last_fm.transclude(message)
+            # elif "@" in message:
+            #     open_weather = OpenWeather()
+            #     open_weather.set_apikey(OW_API)
+            #     open_weather.load_data()
+            #     message = open_weather.transclude(message)
             self.profile.save_s_message(message, self.recipient)
             self.profile.save_profile(self.filepath)
             self.direct_messenger.send(message=message,
