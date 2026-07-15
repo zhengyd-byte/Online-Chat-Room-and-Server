@@ -19,7 +19,6 @@
 import json
 import time
 from pathlib import Path
-import ds_messenger as ds
 
 """
 DsuFileError is a custom exception handler

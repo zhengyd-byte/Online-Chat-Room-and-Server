@@ -404,13 +404,20 @@ class MainApp(tk.Frame):
                                                         password=self.password)
                 if self.filepath is None:
                     self.filepath = filedialog.asksaveasfilename()
-                    if self.filepath[-4:] == ".dsu":
+                    if Path(self.filepath).suffix == ".dsu":
                         Path(self.filepath).touch()
                         self.profile = Profile(dsuserver=self.server,
                                                username=self.username,
                                                password=self.password)
                         self.profile.save_profile(self.filepath)
-                    elif self.filepath == "":
+                    elif Path(self.filepath).suffix == "":
+                        self.filepath += ".dsu"
+                        Path(self.filepath).touch()
+                        self.profile = Profile(dsuserver = self.server,
+                                               username = self.username,
+                                               password = self.password)
+                        self.profile.save_profile(self.filepath)
+                    else:
                         raise FileExistsError
                 else:
                     self.profile.save_profile(self.filepath)
@@ -442,6 +449,8 @@ class MainApp(tk.Frame):
             self.server = None
 
         except FileExistsError:
+            messagebox.showwarning(title = "Invalid File Type",
+                                   message = "extension must be .dsu")
             self.username, self.password, self.server = None, None, None
             self.direct_messenger = None
             self.filepath = None
@@ -461,13 +470,13 @@ class MainApp(tk.Frame):
         contact automatically
         """
         try:
-            if (self.username is None or self.password
-                    is None or self.server is None):
+            if (self.username is None or self.password is None
+                    or self.server is None or self.direct_messenger is None):
                 self.after(2000, self.check_new)
             else:
                 message_list = self.direct_messenger.retrieve_new()
                 for message in message_list:
-                    if message_list != []:
+                    if message_list:
                         self.footer.display_message("New message", "green")
                         self.footer.change_display_text("New message")
                     if message.recipient not in self.profile.friend:
@@ -553,6 +562,8 @@ class MainApp(tk.Frame):
         else:
             if messagebox.showwarning(title="Close Profile",
                                       message="Really Close?"):
+                if not isinstance(self.profile, Profile):
+                    self.create_profile()
                 self.profile.save_profile(self.filepath)
                 self.body.set_message_entry("")
                 self.body.set_text_entry("")
