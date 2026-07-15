@@ -113,7 +113,7 @@ def search_old_msg_handler(search_result):
     if num_new:
         old_msg = all_msg[:-num_new]
     else:
-        old_msg = []
+        old_msg = all_msg
     return old_msg
 
 def reset_new_msg(token = None):
