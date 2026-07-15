@@ -74,7 +74,7 @@ def message_exchange(rec_msg, _conn: Connection):
                     server.get_new_msg(rec_msg.token),
                     server.search_old_msg_handler
                 )
-            # # protocol might be changed to list, since it return message as dict
+
             all_msg = server.organize_allmsg(all_self_msg, all_other_msg)
             response = server.message_request_response(all_msg)
             print("response:", response)
