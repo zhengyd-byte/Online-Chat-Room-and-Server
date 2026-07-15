@@ -240,12 +240,7 @@ class Profile:
         friend is a list of recipient that send message to the user
         """
         for d_message in message_list:
-            if d_message.recipient not in self.friend:
-                self.friend.append(d_message.recipient)
-            if d_message.recipient not in self.r_message.keys():
-                self.r_message[d_message.recipient] = []
-            if d_message.recipient not in self.s_message.keys():
-                self.s_message[d_message.recipient] = []
+            self._save_message_list(d_message)
             message = Post(d_message.message, d_message.timestamp)
             self.r_message[d_message.recipient].append(message)
 
@@ -267,6 +262,31 @@ class Profile:
             self.r_message[recipient] = []
         message = Post(message)
         self.s_message[recipient].append(message)
+
+    def save_s_message_list(self, message_list: list) -> None:
+        """
+        save_s_message_list will save the list of DirectMessage
+        object retrieved from retrieve_all() and retrieve_new()
+        as class attribute s_message and friend in Profile
+
+        s_message is a dictionary which keys are recipients, values
+        are list of Post object that contains message recieved by
+        user
+
+        friend is a list of recipient that send message to the user
+        """
+        for s_message in message_list:
+            self._save_message_list(s_message)
+            message = Post(s_message.message, s_message.timestamp)
+            self.s_message[s_message.recipient].append(message)
+
+    def _save_message_list(self, msg) -> None:
+        if d_message.recipient not in self.friend:
+            self.friend.append(d_message.recipient)
+        if d_message.recipient not in self.r_message.keys():
+            self.r_message[d_message.recipient] = []
+        if d_message.recipient not in self.s_message.keys():
+            self.s_message[d_message.recipient] = []
 
 # if __name__ == "__main__":
 #     profile2 = Profile()
