@@ -492,28 +492,30 @@ class MainApp(tk.Frame):
         """
         Create a DSU profile with NewContactDialog class
         """
-        self.filepath = filedialog.asksaveasfilename()
-        if self.filepath[-4:] == ".dsu":
-            Path(self.filepath).touch()
-            if (self.username is None and self.password
-                    is None and self.server is None):
-                ud = NewContactDialog(self.root, "Configure Profile",
-                                      self.username, self.password,
-                                      self.server)
-                self.profile = Profile(dsuserver=ud.server,
-                                       username=ud.user,
-                                       password=ud.pwd)
-                self.profile.save_profile(self.filepath)
-            else:
-                self.profile = Profile(dsuserver=self.server,
-                                       username=self.username,
-                                       password=self.password)
-                self.profile.save_profile(self.filepath)
-        elif self.filepath == "":
+        if self._profile_creator(title = "Configure Profile"):
             pass
         else:
             messagebox.showwarning(title="Invalid File Type",
                                    message="extension must be .dsu")
+
+    def _profile_creator(self, title: str) -> bool:
+        self.filepath = filedialog.asksaveasfilename()
+        if Path(self.filepath).suffix == "":
+            self.filepath += ".dsu"
+        if Path(self.filepath).suffix == ".dsu":
+            Path(self.filepath).touch()
+            if (self.username is None and self.password
+                    is None and self.server is None):
+                ud = NewContactDialog(self.root, title,
+                                      self.username, self.password,
+                                      self.server)
+                self.server, self.username, self.password = ud.server, ud.user, ud.pwd
+            self.profile = Profile(dsuserver = self.server,
+                                   username = self.username,
+                                   password = self.password)
+            self.profile.save_profile(self.filepath)
+            return True
+        return False
 
     def load_profile(self):
         """
