@@ -281,12 +281,12 @@ class Profile:
             self.s_message[s_message.recipient].append(message)
 
     def _save_message_list(self, msg) -> None:
-        if d_message.recipient not in self.friend:
-            self.friend.append(d_message.recipient)
-        if d_message.recipient not in self.r_message.keys():
-            self.r_message[d_message.recipient] = []
-        if d_message.recipient not in self.s_message.keys():
-            self.s_message[d_message.recipient] = []
+        if msg.recipient not in self.friend:
+            self.friend.append(msg.recipient)
+        if msg.recipient not in self.r_message.keys():
+            self.r_message[msg.recipient] = []
+        if msg.recipient not in self.s_message.keys():
+            self.s_message[msg.recipient] = []
 
 # if __name__ == "__main__":
 #     profile2 = Profile()
