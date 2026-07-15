@@ -121,8 +121,8 @@ class DirectMessenger:
         Client.disconnect(_conn)
 
         for message in resp.message["self_msg"]:
-            directmessage = DirectMessage(recipient=message["from"],
-                                          message=message["message"],
+            directmessage = DirectMessage(recipient=message["recipient"],
+                                          message=message["entry"],
                                           timestamp=message["timestamp"])
             self_directmsg_list.append(directmessage)
         for message in resp.message["other_msg"]:
